@@ -140,6 +140,7 @@
               <tr class="bg-slate-50 border-b border-slate-200">
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-12">#</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500">Factura</th>
+                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500">Factura Proveedor</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Total</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Saldo</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-36">Monto Abono</th>
@@ -154,6 +155,9 @@
                 </td>
                 <td class="py-3 px-4 font-mono font-semibold text-slate-800">
                   {{ ctrl.get('comprobante')?.value }}
+                </td>
+                <td class="py-3 px-4 font-mono font-semibold text-slate-800">
+                  {{ ctrl.get('numeroProveedor')?.value }}
                 </td>
                 <td class="py-3 px-4 text-right tabular-nums text-slate-500">
                   {{ ctrl.get('total')?.value | currency: "" : "symbol-narrow" : "1.0-0" }}
