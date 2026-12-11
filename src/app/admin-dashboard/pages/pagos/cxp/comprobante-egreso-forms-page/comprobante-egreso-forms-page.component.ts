@@ -194,7 +194,7 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
           this.detallesFormArray.push(this.fb.group({
             facturaId: [f.id],
             comprobante: [f.numero],
-            numProveedor: [f.numeroFacturaProveedor],
+            numeroProveedor: [f.numeroFacturaProveedor],
             total: [f.total],
             saldoPendiente: [f.saldoPendiente],
             monto: [0],
