@@ -71,10 +71,18 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input [formControl]="filtroTexto"
+                        <input [formControl]="filtroNumeroComprobante"
                             class="pl-9 pr-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 transition-all w-full sm:w-52"
-                            placeholder="Buscar..." />
+                            placeholder="N° comprobante..." />
                     </div>
+
+                    <input [formControl]="filtroNumeroFactura"
+                        class="text-sm bg-white border border-gray-100 rounded-xl py-2.5 px-3 shadow-sm w-48"
+                        placeholder="N° factura..." />
+
+                    <input [formControl]="filtroTercero"
+                        class="text-sm bg-white border border-gray-100 rounded-xl py-2.5 px-3 shadow-sm w-52"
+                        placeholder="Cliente o proveedor..." />
 
                     <select [formControl]="filtroTipo"
                         class="text-sm bg-white border border-gray-100 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 shadow-sm cursor-pointer transition-all">
@@ -100,19 +108,14 @@
                     <input type="date" [formControl]="filtroFechaFin"
                         class="text-sm bg-white border border-gray-100 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 shadow-sm transition-all" />
 
-                    <button (click)="cargar()" [disabled]="loading()"
+                    <button type="button" title="Buscar" (click)="cargar()" [disabled]="loading()"
                         class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-blue-600 text-white rounded-xl cursor-pointer hover:bg-blue-700 transition-all shadow-sm disabled:opacity-50">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.animate-spin]="loading()"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                        </svg>
-                        Buscar
+                        <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
 
-                    <button (click)="limpiarFiltros()"
-                        class="px-3 py-2.5 text-sm font-bold border border-gray-100 rounded-xl cursor-pointer hover:bg-gray-50 transition-all shadow-sm">
-                        Limpiar
+                    <button type="button" title="Limpiar Filtros" (click)="limpiarFiltros()" [disabled]="loading()"
+                        class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-gray-500 text-white rounded-xl cursor-pointer hover:bg-gray-700 transition-all shadow-sm disabled:opacity-50">
+                        <i class="fa-solid fa-eraser"></i>
                     </button>
                 </div>
             </div>
@@ -235,7 +238,7 @@
                 </table>
             </div>
 
-            <app-pagination [length]="rawData().items.length" />
+            <app-pagination [length]="rawData().items.length" [showPageSize]="true" />
 
         </div>
     </div>

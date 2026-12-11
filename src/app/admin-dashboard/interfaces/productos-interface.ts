@@ -20,7 +20,8 @@ export interface ArticulosInterface {
  precioventa2: string,
  observacion: string,
  isInventariable?: boolean;
- afectaInventario?: boolean;
+  afectaInventario?: boolean;
+  isActive?: boolean;
 }
 
 export interface UnidadMedidaRel {

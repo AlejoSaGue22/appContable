@@ -1,8 +1,6 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith, debounceTime, distinctUntilChanged } from 'rxjs';
 import { PagosHttpService } from '../services/pagos.service';
 import { MovimientoItem, MovimientosResponse, MedioPago, TipoPago } from '@dashboard/interfaces/pagos-interface';
 import { HeaderTitlePageComponent, HeaderInput } from '@dashboard/components/header-title-page/header-title-page.component';
@@ -48,27 +46,22 @@ export class MovimientosComponent {
     });
     loading = signal(false);
 
-    filtroTexto = new FormControl('');
+    filtroNumeroComprobante = new FormControl('');
+    filtroNumeroFactura = new FormControl('');
+    filtroTercero = new FormControl('');
     filtroTipo = new FormControl<TipoPago | ''>('');
     filtroMedio = new FormControl<MedioPago | ''>('');
     filtroFechaInicio = new FormControl('');
     filtroFechaFin = new FormControl('');
 
-    textoSignal = toSignal(
-        this.filtroTexto.valueChanges.pipe(
-            startWith(''),
-            debounceTime(300),
-            distinctUntilChanged(),
-            map(v => v?.trim() ?? ''),
-        ),
-    );
-    tipoSignal = toSignal(this.filtroTipo.valueChanges.pipe(startWith('')));
-    medioSignal = toSignal(this.filtroMedio.valueChanges.pipe(startWith('')));
-
     resumen = computed(() => this.rawData().resumen);
 
     constructor() {
-        this.cargar();
+        effect(() => {
+            this.paginationService.currentPage();
+            this.paginationService.currentLimit();
+            this.cargar();
+        }, { allowSignalWrites: true });
     }
 
     cargar(): void {
@@ -77,11 +70,13 @@ export class MovimientosComponent {
             .getMovimientos({
                 tipo: this.filtroTipo.value || undefined,
                 medioPago: this.filtroMedio.value || undefined,
-                busqueda: this.filtroTexto.value?.trim() || undefined,
+                numeroComprobante: this.filtroNumeroComprobante.value?.trim() || undefined,
+                numeroFactura: this.filtroNumeroFactura.value?.trim() || undefined,
+                terceroNombre: this.filtroTercero.value?.trim() || undefined,
                 fechaInicio: this.filtroFechaInicio.value || undefined,
                 fechaFin: this.filtroFechaFin.value || undefined,
                 page: this.paginationService.currentPage(),
-                limit: 20,
+                limit: this.paginationService.currentLimit(),
             })
             .subscribe({
                 next: res => {
@@ -95,7 +90,9 @@ export class MovimientosComponent {
     }
 
     limpiarFiltros(): void {
-        this.filtroTexto.setValue('', { emitEvent: false });
+        this.filtroNumeroComprobante.setValue('', { emitEvent: false });
+        this.filtroNumeroFactura.setValue('', { emitEvent: false });
+        this.filtroTercero.setValue('', { emitEvent: false });
         this.filtroTipo.setValue('', { emitEvent: false });
         this.filtroMedio.setValue('', { emitEvent: false });
         this.filtroFechaInicio.setValue('', { emitEvent: false });

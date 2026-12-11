@@ -21,6 +21,7 @@ export interface NotaComprasFilters {
 export class TableNotasComprasComponent {
 
     notas = input.required<NotaAjusteCompra[]>();
+    loading = input<boolean>(false);
     activeFilters = input<NotaComprasFilters>({});
 
     // Output events

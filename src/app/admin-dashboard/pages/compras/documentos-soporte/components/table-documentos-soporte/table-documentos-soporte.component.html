@@ -125,7 +125,13 @@
 
   <div
     class="relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-    <div class="overflow-x-auto">
+    @if (loading()) {
+    <div class="w-full h-1 bg-blue-100 overflow-hidden">
+      <div class="h-full bg-blue-500 animate-pulse w-3/4"></div>
+    </div>
+    }
+    <div class="overflow-x-auto transition-opacity duration-200" [class.opacity-50]="loading()"
+      [class.pointer-events-none]="loading()">
       <table class="ledger-table">
         <thead>
           <tr>
@@ -355,7 +361,7 @@
     </div>
 
     <!-- Modernized Pagination Content -->
-    <app-pagination [length]="documentoData().length" />
+    <app-pagination [length]="documentoData().length" [showPageSize]="true" />
   </div>
 </div>
 

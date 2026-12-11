@@ -18,9 +18,20 @@ export class PaginationService {
         {
             initialValue: 1
         }
-    )
+    );
+
+    currentLimit = toSignal(
+        this.activateRoute.queryParamMap.pipe(
+            map((params) => {
+                const limit = Number(params.get('limit'));
+                return [10, 25, 50, 100].includes(limit) ? limit : 10;
+            })
+        ),
+        {
+            initialValue: 10
+        }
+    );
 
     totalItems = signal(0);
     pageSize = signal(1);
 }
-

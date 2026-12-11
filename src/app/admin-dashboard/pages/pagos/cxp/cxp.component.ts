@@ -2,7 +2,6 @@ import { Component, inject, signal, computed, effect } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { RegistrarPagoModalComponent, RegistrarPagoModalData } from '../components/modal-registrarpago/modal-registrarpago.component';
 import { CxpItem, CxpResumen, PagoHistorial, PaymentStatus, MovimientoItem, MovimientosResponse } from '@dashboard/interfaces/pagos-interface';
 import { PagosHttpService } from '../services/pagos.service';
@@ -10,7 +9,7 @@ import { ModalComponent } from "@shared/components/modal/modal.component";
 import { HeaderTitlePageComponent, HeaderInput } from "@dashboard/components/header-title-page/header-title-page.component";
 import { ModalHistorialpagoComponent } from "../components/modal-historialpago/modal-historialpago..component";
 import { TarjetasResumenPagos } from "../components/tarjetas-resumen-pagos/tarjetas-resumen-pagos.component";
-import { map, startWith, debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { PaginationComponent } from "@shared/components/pagination/pagination";
 import { PaginationService } from '@shared/components/pagination/pagination.service';
 import { ModalAsientoContableComponent } from '../components/modal-asiento-contable/modal-asiento-contable.component';
@@ -47,27 +46,15 @@ export class CxpComponent {
   private rawData = signal<{ items: CxpItem[], resumen: CxpResumen }>({ items: [], resumen: { totalPorPagar: 0, porVencer: 0, vencida: 0, cantidadPorVencer: 0, cantidadVencida: 0 } });
   loading = signal(false);
 
-  filtroTexto = new FormControl('');
+  filtroNumeroFactura = new FormControl('');
+  filtroProveedor = new FormControl('');
+  filtroFechaInicio = new FormControl('');
+  filtroFechaFin = new FormControl('');
   filtroEstado = new FormControl<PaymentStatus | ''>('');
-
-  textoSignal = toSignal(this.filtroTexto.valueChanges.pipe(startWith(''), map(v => v?.toLowerCase().trim() ?? '')));
-  estadoSignal = toSignal(this.filtroEstado.valueChanges.pipe(startWith('')));
 
   resumen = computed(() => this.rawData().resumen);
 
-  itemsFiltrados = computed(() => {
-    const texto = this.textoSignal();
-    const estado = this.estadoSignal();
-    const items = this.rawData().items;
-
-    if (!texto && !estado) return items;
-
-    return items.filter(item => {
-      const pasaTexto = !texto || item.proveedorNombre.toLowerCase().includes(texto) || item.numeroFactura.toLowerCase().includes(texto);
-      const pasaEstado = !estado || item.paymentStatus === estado;
-      return pasaTexto && pasaEstado;
-    });
-  });
+  itemsFiltrados = computed(() => this.rawData().items);
 
   // Modal logic
   modalVisible = false;
@@ -82,7 +69,11 @@ export class CxpComponent {
     items: [], resumen: { totalCobros: 0, totalPagos: 0, neto: 0 }, meta: { page: 1, limit: 20, total: 0, totalPages: 1 },
   });
   pagosLoading = signal(false);
-  pagosFiltroTexto = new FormControl('');
+  pagosNumeroComprobante = new FormControl('');
+  pagosNumeroFactura = new FormControl('');
+  pagosTercero = new FormControl('');
+  pagosFechaInicio = new FormControl('');
+  pagosFechaFin = new FormControl('');
 
   // ── Modal Asiento ────────────────────────────────────────────────────
   asientoVisible = false;
@@ -93,7 +84,7 @@ export class CxpComponent {
   volanteItem = signal<MovimientoItem | null>(null);
 
   constructor() {
-    this.pagosFiltroTexto.valueChanges
+    this.pagosNumeroComprobante.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe(() => {
         if (this.activeTab() === 'pagos') {
@@ -120,7 +111,15 @@ export class CxpComponent {
   cargar(): void {
     this.loading.set(true);
     const currentEstado = this.filtroEstado.value || undefined;
-    this.svc.getCxp({ paymentStatus: currentEstado, page: this.paginationService.currentPage(), limit: 10 }).subscribe({
+    this.svc.getCxp({
+      paymentStatus: currentEstado,
+      facturaNumero: this.filtroNumeroFactura.value?.trim() || undefined,
+      terceroNombre: this.filtroProveedor.value?.trim() || undefined,
+      fechaInicio: this.filtroFechaInicio.value || undefined,
+      fechaFin: this.filtroFechaFin.value || undefined,
+      page: this.paginationService.currentPage(),
+      limit: this.paginationService.currentLimit(),
+    }).subscribe({
       next: res => {
         this.rawData.set({ items: res.items, resumen: res.resumen });
         this.loading.set(false);
@@ -131,13 +130,26 @@ export class CxpComponent {
     });
   }
 
+  limpiarFiltrosFacturas(): void {
+    this.filtroNumeroFactura.setValue('', { emitEvent: false });
+    this.filtroProveedor.setValue('', { emitEvent: false });
+    this.filtroFechaInicio.setValue('', { emitEvent: false });
+    this.filtroFechaFin.setValue('', { emitEvent: false });
+    this.filtroEstado.setValue('', { emitEvent: false });
+    this.cargar();
+  }
+
   cargarPagos(): void {
     this.pagosLoading.set(true);
     this.svc.getMovimientos({
       tipo: 'pago,otro_egreso',
-      busqueda: this.pagosFiltroTexto.value?.trim() || undefined,
+      numeroComprobante: this.pagosNumeroComprobante.value?.trim() || undefined,
+      numeroFactura: this.pagosNumeroFactura.value?.trim() || undefined,
+      terceroNombre: this.pagosTercero.value?.trim() || undefined,
+      fechaInicio: this.pagosFechaInicio.value || undefined,
+      fechaFin: this.pagosFechaFin.value || undefined,
       page: this.paginationService.currentPage(),
-      limit: 10,
+      limit: this.paginationService.currentLimit(),
     }).subscribe({
       next: res => {
         this.pagosData.set(res);
@@ -147,6 +159,15 @@ export class CxpComponent {
       },
       error: () => this.pagosLoading.set(false),
     });
+  }
+
+  limpiarFiltrosPagos(): void {
+    this.pagosNumeroComprobante.setValue('', { emitEvent: false });
+    this.pagosNumeroFactura.setValue('', { emitEvent: false });
+    this.pagosTercero.setValue('', { emitEvent: false });
+    this.pagosFechaInicio.setValue('', { emitEvent: false });
+    this.pagosFechaFin.setValue('', { emitEvent: false });
+    this.cargarPagos();
   }
 
   abrirPago(item: CxpItem): void {

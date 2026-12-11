@@ -24,6 +24,7 @@ export interface DocumentoSoporteFilters {
 })
 export class TableDocumentosSoporteComponent {
   documentoData = input<DocumentoSoporte[]>([]);
+  loading = input<boolean>(false);
   // Deshabilita las acciones de fila mientras el padre procesa una acción
   busy = input<boolean>(false);
 

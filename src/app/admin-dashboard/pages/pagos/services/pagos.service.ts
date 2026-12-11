@@ -35,6 +35,10 @@ export class PagosHttpService {
     getCxc(filtros: CxFiltros): Observable<CxcResponse> {
         let params = new HttpParams();
         if (filtros?.clienteId) params = params.set('clienteId', filtros.clienteId);
+        if (filtros?.facturaNumero) params = params.set('facturaNumero', filtros.facturaNumero);
+        if (filtros?.terceroNombre) params = params.set('terceroNombre', filtros.terceroNombre);
+        if (filtros?.fechaInicio) params = params.set('fechaInicio', filtros.fechaInicio);
+        if (filtros?.fechaFin) params = params.set('fechaFin', filtros.fechaFin);
         if (filtros?.paymentStatus) params = params.set('paymentStatus', filtros.paymentStatus);
         if (filtros?.soloVencidas) params = params.set('soloVencidas', 'true');
         params = params.set('page', filtros.page.toString());
@@ -58,6 +62,10 @@ export class PagosHttpService {
     getCxp(filtros: CxFiltros): Observable<CxpResponse> {
         let params = new HttpParams();
         if (filtros?.proveedorId) params = params.set('proveedorId', filtros.proveedorId);
+        if (filtros?.facturaNumero) params = params.set('facturaNumero', filtros.facturaNumero);
+        if (filtros?.terceroNombre) params = params.set('terceroNombre', filtros.terceroNombre);
+        if (filtros?.fechaInicio) params = params.set('fechaInicio', filtros.fechaInicio);
+        if (filtros?.fechaFin) params = params.set('fechaFin', filtros.fechaFin);
         if (filtros?.paymentStatus) params = params.set('paymentStatus', filtros.paymentStatus);
         if (filtros?.soloVencidas) params = params.set('soloVencidas', 'true');
         params = params.set('page', filtros.page.toString());
@@ -151,7 +159,9 @@ export class PagosHttpService {
         if (filtros.medioPago) params = params.set('medioPago', filtros.medioPago);
         if (filtros.clienteId) params = params.set('clienteId', filtros.clienteId);
         if (filtros.proveedorId) params = params.set('proveedorId', filtros.proveedorId);
-        if (filtros.busqueda) params = params.set('busqueda', filtros.busqueda);
+        if (filtros.numeroComprobante) params = params.set('numeroComprobante', filtros.numeroComprobante);
+        if (filtros.numeroFactura) params = params.set('numeroFactura', filtros.numeroFactura);
+        if (filtros.terceroNombre) params = params.set('terceroNombre', filtros.terceroNombre);
         params = params.set('page', (filtros.page ?? 1).toString());
         params = params.set('limit', (filtros.limit ?? 20).toString());
         return this.http

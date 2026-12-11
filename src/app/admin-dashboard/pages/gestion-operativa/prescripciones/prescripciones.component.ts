@@ -28,10 +28,14 @@ export class PrescripcionesComponent {
 
     effect(() => {
       const response = this.resource.value();
+      if (response) {
+        this.lastResponse.set(response);
+        this.hasLoaded.set(true);
+      }
       if (response?.meta) {
         this.pagination.totalItems.set(response.meta.total);
         this.pagination.pageSize.set(Math.max(1, response.meta.totalPages));
-      } else {
+      } else if (!this.hasLoaded()) {
         this.pagination.totalItems.set(0);
         this.pagination.pageSize.set(1);
       }
@@ -39,6 +43,8 @@ export class PrescripcionesComponent {
   }
 
   search = signal('');
+  lastResponse = signal<any>(null);
+  hasLoaded = signal(false);
   appliedSearch = signal('');
   desde = signal('');
   hasta = signal('');
@@ -47,6 +53,7 @@ export class PrescripcionesComponent {
   resource = rxResource({
     request: () => ({
       page: this.pagination.currentPage(),
+      limit: this.pagination.currentLimit(),
       search: this.appliedSearch(),
       desde: this.desde(),
       hasta: this.hasta(),
@@ -55,7 +62,7 @@ export class PrescripcionesComponent {
     loader: ({ request }) => {
       const params: Record<string, string | number> = {
         page: request.page || 1,
-        limit: 10,
+         limit: request.limit,
       };
       if (request.search && request.search.trim()) {
         params['search'] = request.search.trim();
@@ -94,19 +101,19 @@ export class PrescripcionesComponent {
   }
 
   items(): Prescripcion[] {
-    return this.resource.value()?.data ?? [];
+    return this.lastResponse()?.data ?? [];
   }
 
   totalItems(): number {
-    return this.resource.value()?.meta?.total ?? 0;
+    return this.lastResponse()?.meta?.total ?? 0;
   }
 
   totalGeneral(): number {
-    return this.resource.value()?.meta?.totalGeneral ?? this.totalItems();
+    return this.lastResponse()?.meta?.totalGeneral ?? this.totalItems();
   }
 
   countByType(type: 'OFTALMICO' | 'CONTACTO'): number {
-    const meta = this.resource.value()?.meta;
+    const meta = this.lastResponse()?.meta;
     if (type === 'OFTALMICO') return meta?.totalOftalmico ?? 0;
     if (type === 'CONTACTO') return meta?.totalContacto ?? 0;
     return 0;

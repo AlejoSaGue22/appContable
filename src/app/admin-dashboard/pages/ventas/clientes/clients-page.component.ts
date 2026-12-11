@@ -38,6 +38,8 @@ export class ClientsPageComponent {
     notificacionService = inject(NotificationService);
     cardsTotales = signal<CardsTotales[]>([]);
     totalCliente = signal(0);
+    clientes = signal<ClientesInterfaceResponse[]>([]);
+    hasLoaded = signal<boolean>(false);
     idClienteToModal = signal<string>('');
     selectedCliente = signal<ClientesInterfaceResponse | null>(null);
     isModalEdit = false;
@@ -53,7 +55,7 @@ export class ClientsPageComponent {
     clientesResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
+            limit: this.paginationService.currentLimit(),
             search: this.appliedSearchTerm(),
             estado: this.estadoFilter()
         }),
@@ -64,6 +66,8 @@ export class ClientsPageComponent {
             estadoCliente: request.estado === 'TODOS' ? undefined : request.estado,
         }).pipe(
             tap((el) => {
+                this.clientes.set(el.clientes ?? []);
+                this.hasLoaded.set(true);
                 this.totalCliente.set(el.count);
                 const size = Math.ceil(el.count / request.limit);
                 this.paginationService.totalItems.set(el.count);
@@ -109,6 +113,7 @@ export class ClientsPageComponent {
                 search: this.appliedSearchTerm() || null,
                 estado: this.estadoFilter() === 'TODOS' ? null : this.estadoFilter(),
                 page: 1,
+                limit: this.paginationService.currentLimit(),
             },
             queryParamsHandling: 'merge',
         });

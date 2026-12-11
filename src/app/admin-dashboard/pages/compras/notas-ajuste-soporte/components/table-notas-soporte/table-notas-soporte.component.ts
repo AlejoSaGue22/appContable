@@ -21,6 +21,7 @@ export interface NotaSoporteFilters {
 export class TableNotasSoporteComponent {
 
     notas = input.required<NotaAjusteSoporte[]>();
+    loading = input<boolean>(false);
     activeFilters = input<NotaSoporteFilters>({});
 
     // Output events

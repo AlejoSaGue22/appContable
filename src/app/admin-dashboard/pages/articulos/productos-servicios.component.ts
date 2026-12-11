@@ -33,6 +33,8 @@ export class ProductosServiciosComponent {
     productoServicio = inject(ProductosService);
     notificacionService = inject(NotificationService);
     totalProducto = signal(0);
+    articulos = signal<any[]>([]);
+    hasLoaded = signal<boolean>(false);
     idProductoToModal = signal<string>('');
     isModalEdit = false;
     isKardexOpen = false;
@@ -41,12 +43,18 @@ export class ProductosServiciosComponent {
     cardValor = signal<CardsTotales[]>([])
     searchTerm = signal<string>(this.route.snapshot.queryParams['search'] || '');
     appliedSearchTerm = signal<string>(this.route.snapshot.queryParams['search'] || '');
+    estadoArticulo = signal<'TODOS' | 'ACTIVO' | 'INACTIVO'>(
+        this.route.snapshot.queryParams['estadoArticulo'] === 'ACTIVO' || this.route.snapshot.queryParams['estadoArticulo'] === 'INACTIVO'
+            ? this.route.snapshot.queryParams['estadoArticulo']
+            : 'TODOS'
+    );
 
     productorxResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
-            search: this.appliedSearchTerm()
+            limit: this.paginationService.currentLimit(),
+            search: this.appliedSearchTerm(),
+            soloActivos: this.estadoArticulo() === 'ACTIVO'
         }),
         loader: ({ request }) => {
             return this.productoServicio.getProductos({
@@ -55,6 +63,8 @@ export class ProductosServiciosComponent {
                 search: request.search
             }).pipe(
                 tap((p) => {
+                    this.articulos.set(p.articulos ?? []);
+                    this.hasLoaded.set(true);
                     this.totalProducto.set(p.count);
                     const size = Math.ceil(p.count / request.limit);
                     this.paginationService.totalItems.set(p.count);
@@ -76,7 +86,36 @@ export class ProductosServiciosComponent {
     executeSearch() {
         const term = this.searchTerm();
         this.appliedSearchTerm.set(term);
-        this.router.navigate([], { queryParams: { search: term, page: 1 }, queryParamsHandling: 'merge' });
+        this.router.navigate([], { queryParams: { search: term, page: 1, limit: this.paginationService.currentLimit() }, queryParamsHandling: 'merge' });
+    }
+
+    setEstadoArticulo(value: string): void {
+        const estado = value === 'ACTIVO' || value === 'INACTIVO' ? value : 'TODOS';
+        this.estadoArticulo.set(estado);
+        this.router.navigate([], {
+            queryParams: { page: 1, estadoArticulo: estado === 'TODOS' ? null : estado },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    toggleArticulo(id: string): void {
+        const articulo = this.articulos().find((item) => item.id === id);
+        const accion = articulo?.isActive !== false ? 'inactivar' : 'activar';
+        if (!window.confirm(`¿Deseas ${accion} este artículo?`)) return;
+
+        this.productoServicio.toggleStatus(id).subscribe({
+            next: (articulo) => {
+                this.notificacionService.success(
+                    articulo.isActive ? 'Artículo activado correctamente' : 'Artículo inactivado correctamente',
+                    'Estado actualizado',
+                );
+                this.productorxResource.reload();
+            },
+            error: (error) => this.notificacionService.error(
+                error?.error?.message || 'No se pudo actualizar el estado del artículo',
+                'Error',
+            ),
+        });
     }
 
     openModal(event: modalOpen) {
@@ -85,7 +124,7 @@ export class ProductosServiciosComponent {
     }
 
     openKardex(event: modalOpen) {
-        const art = this.productorxResource.value()?.articulos.find(a => a.id === event.id);
+        const art = this.articulos().find(a => a.id === event.id);
         this.kardexArticuloId.set(event.id);
         this.kardexArticuloNombre.set(art?.nombre || '');
         this.isKardexOpen = event.open;

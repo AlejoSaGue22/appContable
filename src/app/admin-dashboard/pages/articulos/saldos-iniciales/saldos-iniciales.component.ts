@@ -80,7 +80,7 @@ export class SaldosInicialesComponent {
         this.cargando.set(true);
         try {
             const res = await firstValueFrom(
-                this.productosService.getProductos({ offset: 0, limit: 500, search: '' })
+                this.productosService.getProductos({ offset: 0, limit: 500, search: '', soloActivos: true })
             );
             this.totalRegistros.set(res.count);
             this.filas.set(

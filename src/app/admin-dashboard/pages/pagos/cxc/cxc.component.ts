@@ -2,12 +2,7 @@ import { Component, computed, inject, OnInit, signal, effect } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import {
-  debounceTime,
-  distinctUntilChanged,
-  map,
-  startWith,
-} from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import {
   RegistrarPagoModalComponent,
   RegistrarPagoModalData,
@@ -30,7 +25,6 @@ import { ModalHistorialpagoComponent } from '../components/modal-historialpago/m
 import { TarjetasResumenPagos } from '../components/tarjetas-resumen-pagos/tarjetas-resumen-pagos.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination';
 import { PaginationService } from '@shared/components/pagination/pagination.service';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ModalAsientoContableComponent } from '../components/modal-asiento-contable/modal-asiento-contable.component';
 import { VolantePagoComponent } from '../components/volante-pago/volante-pago.component';
 import { EstadoCuentaComponent } from '../components/estado-cuenta/estado-cuenta.component';
@@ -85,30 +79,13 @@ export class CxcComponent implements OnInit {
   });
   loading = signal(false);
 
-  filtroTexto = new FormControl('');
+  filtroNumeroFactura = new FormControl('');
+  filtroCliente = new FormControl('');
+  filtroFechaInicio = new FormControl('');
+  filtroFechaFin = new FormControl('');
   filtroEstado = new FormControl<PaymentStatus | ''>('');
 
-  textoSignal = toSignal(
-    this.filtroTexto.valueChanges.pipe(
-      startWith(''),
-      map((v) => v?.toLowerCase().trim() ?? ''),
-    ),
-  );
-  estadoSignal = toSignal(this.filtroEstado.valueChanges.pipe(startWith('')));
-
-  itemsFiltrados = computed(() => {
-    const texto = this.textoSignal();
-    const estado = this.estadoSignal();
-
-    return this.todosLosItems().filter((item) => {
-      const pasaTexto =
-        !texto ||
-        item.clienteNombre.toLowerCase().includes(texto) ||
-        item.numeroFactura.toLowerCase().includes(texto);
-      const pasaEstado = !estado || item.paymentStatus === estado;
-      return pasaTexto && pasaEstado;
-    });
-  });
+  itemsFiltrados = computed(() => this.todosLosItems());
 
   // Modal cobro
   modalVisible = false;
@@ -127,7 +104,11 @@ export class CxcComponent implements OnInit {
     meta: { page: 1, limit: 20, total: 0, totalPages: 1 },
   });
   cobrosLoading = signal(false);
-  cobrosFiltroTexto = new FormControl('');
+  cobrosNumeroComprobante = new FormControl('');
+  cobrosNumeroFactura = new FormControl('');
+  cobrosTercero = new FormControl('');
+  cobrosFechaInicio = new FormControl('');
+  cobrosFechaFin = new FormControl('');
 
   // ── Modal Asiento ────────────────────────────────────────────────────
   asientoVisible = false;
@@ -151,7 +132,7 @@ export class CxcComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.cobrosFiltroTexto.valueChanges
+    this.cobrosNumeroComprobante.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
       .subscribe(() => {
         if (this.activeTab() === 'cobros') {
@@ -170,9 +151,13 @@ export class CxcComponent implements OnInit {
 
     this.svc
       .getCxc({
+        facturaNumero: this.filtroNumeroFactura.value?.trim() || undefined,
+        terceroNombre: this.filtroCliente.value?.trim() || undefined,
+        fechaInicio: this.filtroFechaInicio.value || undefined,
+        fechaFin: this.filtroFechaFin.value || undefined,
         paymentStatus: estado,
         page: this.paginationService.currentPage(),
-        limit: 10,
+        limit: this.paginationService.currentLimit(),
       })
       .subscribe({
         next: (res) => {
@@ -188,14 +173,27 @@ export class CxcComponent implements OnInit {
       });
   }
 
+  limpiarFiltrosFacturas(): void {
+    this.filtroNumeroFactura.setValue('', { emitEvent: false });
+    this.filtroCliente.setValue('', { emitEvent: false });
+    this.filtroFechaInicio.setValue('', { emitEvent: false });
+    this.filtroFechaFin.setValue('', { emitEvent: false });
+    this.filtroEstado.setValue('', { emitEvent: false });
+    this.cargar();
+  }
+
   cargarCobros(): void {
     this.cobrosLoading.set(true);
     this.svc
       .getMovimientos({
         tipo: 'cobro,otro_ingreso',
-        busqueda: this.cobrosFiltroTexto.value?.trim() || undefined,
+        numeroComprobante: this.cobrosNumeroComprobante.value?.trim() || undefined,
+        numeroFactura: this.cobrosNumeroFactura.value?.trim() || undefined,
+        terceroNombre: this.cobrosTercero.value?.trim() || undefined,
+        fechaInicio: this.cobrosFechaInicio.value || undefined,
+        fechaFin: this.cobrosFechaFin.value || undefined,
         page: this.paginationService.currentPage(),
-        limit: 10,
+        limit: this.paginationService.currentLimit(),
       })
       .subscribe({
         next: (res) => {
@@ -206,6 +204,15 @@ export class CxcComponent implements OnInit {
         },
         error: () => this.cobrosLoading.set(false),
       });
+  }
+
+  limpiarFiltrosCobros(): void {
+    this.cobrosNumeroComprobante.setValue('', { emitEvent: false });
+    this.cobrosNumeroFactura.setValue('', { emitEvent: false });
+    this.cobrosTercero.setValue('', { emitEvent: false });
+    this.cobrosFechaInicio.setValue('', { emitEvent: false });
+    this.cobrosFechaFin.setValue('', { emitEvent: false });
+    this.cargarCobros();
   }
 
   abrirCobro(item: CxcItem): void {

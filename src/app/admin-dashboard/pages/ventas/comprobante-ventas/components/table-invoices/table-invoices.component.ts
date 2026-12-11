@@ -29,6 +29,7 @@ import { CurrencyPipe } from '@angular/common';
 })
 export class TableInvoices {
     invoiceData = input.required<GetFacturaRequest[]>();
+    loading = input<boolean>(false);
     activeFilters = input<InvoiceFilters>({});
 
     filterChange = output<InvoiceFilters>();
@@ -78,6 +79,7 @@ export class TableInvoices {
                 // Show filters panel if any extended filter is active
                 if (
                     filters.status ||
+                    filters.clientName ||
                     filters.tipoFactura ||
                     filters.numeroFactura ||
                     filters.dianStatus ||

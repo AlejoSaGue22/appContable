@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CardsTotales } from "@shared/components/num-cards-totales/num-cards-totales.component";
 import { PaginationService } from '@shared/components/pagination/pagination.service';
@@ -31,6 +32,8 @@ export class DocumentoSoporteComponent {
     }
 
     private authService = inject(AuthService);
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
     user: UserAuth | null = this.authService.user();
 
     isModalItem = signal<boolean>(false);
@@ -41,6 +44,8 @@ export class DocumentoSoporteComponent {
 
     // Filtros
     filters = signal<DocumentoSoporteFilters>({});
+    documentos = signal<any[]>([]);
+    hasLoaded = signal(false);
 
     paginationService = inject(PaginationService);
     notificacionService = inject(NotificationService);
@@ -51,7 +56,7 @@ export class DocumentoSoporteComponent {
     documentosSoporteResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
+            limit: this.paginationService.currentLimit(),
             filters: this.filters()
         }),
         loader: ({ request }) => this.documentoService.getDocumentosSoporte({
@@ -60,6 +65,8 @@ export class DocumentoSoporteComponent {
             ...request.filters
         }).pipe(
             tap((el) => {
+                this.documentos.set(el.data ?? []);
+                this.hasLoaded.set(true);
                 this.totalCompras.set(el.data.length);
                 this.paginationService.totalItems.set(el.meta?.total ?? 0);
                 this.paginationService.pageSize.set(el.meta?.totalPages ?? 1);
@@ -73,6 +80,11 @@ export class DocumentoSoporteComponent {
 
     onFilterChange(filters: DocumentoSoporteFilters): void {
         this.filters.set(filters);
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { page: 1 },
+            queryParamsHandling: 'merge',
+        });
     }
 
     onPageChange(page: number): void {

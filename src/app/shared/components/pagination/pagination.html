@@ -7,13 +7,27 @@
     }
   </div>
 
-  <div class="flex items-center gap-1 order-1 sm:order-2 flex-wrap justify-center">
+  @if (showPageSize()) {
+  <label class="flex items-center gap-2 text-xs text-slate-500 order-3 sm:order-2">
+    <span>Mostrar</span>
+    <select [value]="selectedPageSize()" (change)="onPageSizeChange($event)"
+      class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/10 cursor-pointer"
+      aria-label="Cantidad de registros por página">
+      @for (option of pageSizeOptions; track option) {
+      <option [value]="option" [selected]="option === selectedPageSize()">{{ option }}</option>
+      }
+    </select>
+    <span>registros</span>
+  </label>
+  }
+
+  <div class="flex items-center gap-1 order-1 sm:order-3 flex-wrap justify-center">
     <!-- Primera página -->
     <button class="hidden sm:inline-flex items-center justify-center min-w-9 h-9 px-2 text-sm font-medium text-slate-500 bg-white border border-slate-200 rounded-xl
       hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       [disabled]="selectPage() <= 1"
       [routerLink]="[]"
-      [queryParams]="{ page: 1 }"
+       [queryParams]="{ page: 1, limit: paginationService.currentLimit() }"
       queryParamsHandling="merge"
       title="Primera página"
       aria-label="Primera página">
@@ -27,7 +41,7 @@
       hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       [disabled]="selectPage() <= 1"
       [routerLink]="[]"
-      [queryParams]="{ page: selectPage() - 1 }"
+       [queryParams]="{ page: selectPage() - 1, limit: paginationService.currentLimit() }"
       queryParamsHandling="merge"
       title="Página anterior"
       aria-label="Página anterior">
@@ -53,7 +67,7 @@
           [class.cursor-pointer]="item.page !== selectPage()"
           [disabled]="item.page === selectPage()"
           [routerLink]="[]"
-          [queryParams]="{ page: item.page }"
+           [queryParams]="{ page: item.page, limit: paginationService.currentLimit() }"
           queryParamsHandling="merge"
           [attr.aria-label]="'Página ' + item.page"
           [attr.aria-current]="item.page === selectPage() ? 'page' : null">
@@ -71,7 +85,7 @@
       hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       [disabled]="selectPage() >= pages()"
       [routerLink]="[]"
-      [queryParams]="{ page: selectPage() + 1 }"
+       [queryParams]="{ page: selectPage() + 1, limit: paginationService.currentLimit() }"
       queryParamsHandling="merge"
       title="Página siguiente"
       aria-label="Página siguiente">
@@ -85,7 +99,7 @@
       hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       [disabled]="selectPage() >= pages()"
       [routerLink]="[]"
-      [queryParams]="{ page: pages() }"
+       [queryParams]="{ page: pages(), limit: paginationService.currentLimit() }"
       queryParamsHandling="merge"
       title="Última página"
       aria-label="Última página">

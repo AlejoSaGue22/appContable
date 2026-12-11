@@ -47,23 +47,27 @@ export class ProveedoresComponent {
   proveedoresService = inject(ProveedoresService);
   notificacionService = inject(NotificationService);
   totalProveedores = signal<number>(0);
+  proveedores = signal<ProveedoresRequest[]>([]);
+  hasLoaded = signal<boolean>(false);
   cardsTotales = signal<CardsTotales[]>([]);
 
   searchTerm = signal<string>(this.route.snapshot.queryParams['search'] || '');
   appliedSearchTerm = signal<string>(this.route.snapshot.queryParams['search'] || '');
 
-  proveedoresResource = rxResource({
-    request: () => ({
-      page: this.paginationService.currentPage(),
-      limit: 10,
-      search: this.appliedSearchTerm()
-    }),
-    loader: ({ request }) => this.proveedoresService.getProveedores({
-      offset: request.page,
-      limit: request.limit,
-      search: request.search
+    proveedoresResource = rxResource({
+      request: () => ({
+        page: this.paginationService.currentPage(),
+        limit: this.paginationService.currentLimit(),
+        search: this.appliedSearchTerm()
+      }),
+      loader: ({ request }) => this.proveedoresService.getProveedores({
+        offset: (request.page - 1) * request.limit,
+        limit: request.limit,
+        search: request.search
     }).pipe(
       tap((response) => {
+        this.proveedores.set(response.proveedores ?? []);
+        this.hasLoaded.set(true);
         this.totalProveedores.set(response.count ?? 0);
         const size = Math.ceil((response.count ?? 0) / request.limit);
         this.paginationService.totalItems.set(response.count ?? 0);
@@ -92,7 +96,11 @@ export class ProveedoresComponent {
     // Aplica la búsqueda y recarga el resource (resetea paginación a página 1)
     this.appliedSearchTerm.set(this.searchTerm());
     this.router.navigate([], {
-      queryParams: { search: this.searchTerm() || null, page: 1 },
+      queryParams: {
+        search: this.searchTerm() || null,
+        page: 1,
+        limit: this.paginationService.currentLimit(),
+      },
       queryParamsHandling: 'merge'
     });
   }
@@ -100,7 +108,14 @@ export class ProveedoresComponent {
   clearSearch() {
     this.searchTerm.set('');
     this.appliedSearchTerm.set('');
-    this.router.navigate([], { queryParams: { search: null, page: 1 }, queryParamsHandling: 'merge' });
+    this.router.navigate([], {
+      queryParams: {
+        search: null,
+        page: 1,
+        limit: this.paginationService.currentLimit(),
+      },
+      queryParamsHandling: 'merge'
+    });
   }
 
   openModal(event: any) {

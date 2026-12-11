@@ -98,7 +98,7 @@
               class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500/50 shadow-sm cursor-pointer transition-all">
               <option value="">-- Seleccione Cuenta --</option>
               @for (cb of cuentasBancarias(); track cb.id) {
-              <option [value]="cb.id">{{ cb.nombre }} ({{ cb.numeroCuenta }})</option>
+              <option [value]="cb.id">{{ cb.nombre }}</option>
               }
             </select>
             @if (form.get('cuentaBancariaId')?.touched && form.get('cuentaBancariaId')?.errors?.['required']) {
@@ -140,6 +140,7 @@
               <tr class="bg-slate-50 border-b border-slate-200">
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-12">#</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500">Factura</th>
+                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500">Factura Proveedor</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Total</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Saldo</th>
                 <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-36">Monto Abono</th>
@@ -154,6 +155,9 @@
                 </td>
                 <td class="py-3 px-4 font-mono font-semibold text-slate-800">
                   {{ ctrl.get('comprobante')?.value }}
+                </td>
+                <td class="py-3 px-4 font-mono font-semibold text-slate-800">
+                  {{ ctrl.get('numProveedor')?.value }}
                 </td>
                 <td class="py-3 px-4 text-right tabular-nums text-slate-500">
                   {{ ctrl.get('total')?.value | currency: "" : "symbol-narrow" : "1.0-0" }}
@@ -313,7 +317,7 @@
         <!-- Botones de Acción -->
         <div class="space-y-2 pt-2">
           <button type="submit" [disabled]="submitting() || totalGeneral === 0"
-            class="w-full flex items-center justify-center gap-2 px-6 py-3 text-sm bg-orange-650/90 hover:bg-orange-700 text-white rounded-xl shadow-lg hover:shadow-xl shadow-orange-600/20 hover:shadow-orange-600/30 active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none">
+            class="w-full flex items-center justify-center gap-2 px-6 py-3 text-sm bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-lg hover:shadow-xl shadow-orange-600/20 hover:shadow-orange-600/30 active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none">
             @if (submitting()) {
             <div class="animate-spin rounded-full h-4.5 w-4.5 border-b-2 border-white"></div>
             Guardando...
@@ -322,7 +326,7 @@
               stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
             </svg>
-            Guardar Comprobante de Egreso
+            Guardar Comprobante de Egresos
             }
           </button>
 

@@ -112,6 +112,7 @@ export class ComprobantesComponent implements OnInit {
       this.fechaInicioSignal();
       this.fechaFinSignal();
       this.paginationService.currentPage();
+      this.paginationService.currentLimit();
       this.cargar();
     });
   }
@@ -123,7 +124,7 @@ export class ComprobantesComponent implements OnInit {
   cargar(): void {
     this.service.loadComprobantes({
       page: this.paginationService.currentPage(),
-      limit: 10,
+      limit: this.paginationService.currentLimit(),
       busqueda: this.textoSignal() || undefined,
       estado: this.estadoSignal() || undefined,
       fechaInicio: this.fechaInicioSignal() || undefined,

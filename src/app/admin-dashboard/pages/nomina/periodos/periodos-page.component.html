@@ -12,7 +12,7 @@
   </div>
 
   <!-- Tabla de períodos -->
-  <app-periodos-table [periodos]="periodos()" (filtersChanged)="onFiltersChanged($event)"
+  <app-periodos-table [periodos]="periodos()" [loading]="loading()" (filtersChanged)="onFiltersChanged($event)"
     (gestionarEmpleados)="gestionarEmpleados($event)" (liquidar)="liquidar($event)" (verDetalle)="verDetalle($event)"
     (reversar)="reversar($event)" (enviarDian)="enviarDian($event)" (descargarXml)="descargarXml($event)"
     (eliminar)="eliminarPeriodo($event)" />

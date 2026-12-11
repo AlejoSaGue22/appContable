@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CardsTotales } from "@shared/components/num-cards-totales/num-cards-totales.component";
 import { PaginationService } from '@shared/components/pagination/pagination.service';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -8,6 +8,7 @@ import { tap } from 'rxjs';
 import { LoaderComponent } from "src/app/utils/components/loader/loader.component";
 import { TableComprasComponent, PurchaseInvoiceFilters } from "./components/table-compras/table-compras.component";
 import { FacturaCompraService } from '../services/factura-compra.service';
+import { FacturaCompra } from '@dashboard/interfaces/factura-compra-interface';
 import { ModalComponent } from "@shared/components/modal/modal.component";
 import { ResponseResult } from '@shared/interfaces/services.interfaces';
 import { NotificationService } from '@shared/services/notification.service';
@@ -20,7 +21,7 @@ import { avisarAdvertenciasInventario } from '@dashboard/services/inventario.ser
 
 @Component({
     selector: 'app-factura-compra',
-    imports: [CommonModule, LoaderComponent, TableComprasComponent, ModalComponent, HeaderTitlePageComponent, ErrorPages, CurrencyPipe],
+    imports: [CommonModule, RouterLink, LoaderComponent, TableComprasComponent, ModalComponent, HeaderTitlePageComponent, ErrorPages, CurrencyPipe],
     templateUrl: './factura-compra.component.html',
     standalone: true
 })
@@ -44,6 +45,8 @@ export class FacturaCompraComponent {
 
     // Filtros
     filters = signal<PurchaseInvoiceFilters>({});
+    compras = signal<FacturaCompra[]>([]);
+    hasLoaded = signal<boolean>(false);
 
     paginationService = inject(PaginationService);
     notificacionService = inject(NotificationService);
@@ -54,7 +57,7 @@ export class FacturaCompraComponent {
     facturasCompraResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
+            limit: this.paginationService.currentLimit(),
             filters: this.filters()
         }),
         loader: ({ request }) => this.facturaService.getFacturasCompras({
@@ -63,6 +66,8 @@ export class FacturaCompraComponent {
             ...request.filters
         }).pipe(
             tap((el) => {
+                this.compras.set(el.data ?? []);
+                this.hasLoaded.set(true);
                 this.totalCompras.set(el.data.length);
                 this.paginationService.totalItems.set(el.meta?.total ?? 0);
                 this.paginationService.pageSize.set(el.meta?.totalPages ?? 1);

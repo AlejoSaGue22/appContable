@@ -26,6 +26,7 @@ export interface PurchaseInvoiceFilters {
 })
 export class TableComprasComponent {
   compraData = input<FacturaCompra[]>([]);
+  loading = input<boolean>(false);
   // Deshabilita las acciones de fila mientras el padre procesa una acción
   busy = input<boolean>(false);
 

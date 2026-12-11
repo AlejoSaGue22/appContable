@@ -15,6 +15,7 @@ export class TableProductosComponent {
     productosData = input<GetProductosDetalle[]>([]);
     @Output() delete = new EventEmitter<modalOpen>();
     @Output() kardex = new EventEmitter<modalOpen>();
+    @Output() toggleStatus = new EventEmitter<string>();
 
     onDeleteProducto(id: string) {
         this.delete.emit({ open: true, id });
@@ -22,5 +23,9 @@ export class TableProductosComponent {
 
     onKardexProducto(id: string) {
         this.kardex.emit({ open: true, id });
+    }
+
+    onToggleStatus(id: string) {
+        this.toggleStatus.emit(id);
     }
 }

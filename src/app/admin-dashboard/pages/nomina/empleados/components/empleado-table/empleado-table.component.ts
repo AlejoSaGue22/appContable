@@ -19,6 +19,7 @@ import { Empleado, Cargo } from '../../../interfaces/nomina.interface';
 })
 export class EmpleadoTableComponent {
   empleados = input<Empleado[]>([]);
+  loading = input<boolean>(false);
   cargos = input<Cargo[]>([]);
   activeFilters = input<any>({});
 

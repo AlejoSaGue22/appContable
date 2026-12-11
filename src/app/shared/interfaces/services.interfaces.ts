@@ -7,6 +7,7 @@ export interface Options {
   venta_compra?: 'venta' | 'costo' | 'compra';
   search?: string;
   estadoCliente?: 'ACTIVO' | 'INACTIVO';
+  soloActivos?: boolean;
 }
 
 export type ResponseResult = { success: true, data?: any, message?: string } | { success: false, error: ErrorAuthResponse, message: string[] };

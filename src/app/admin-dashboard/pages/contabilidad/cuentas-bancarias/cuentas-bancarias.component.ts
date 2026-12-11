@@ -56,16 +56,20 @@ export default class CuentasBancariasComponent {
   selectedMovimientoAccount = signal<CuentaBancaria | null>(null);
   isDeleteModalVisible = signal(false);
   idToDelete = signal<string | null>(null);
+  cuentas = signal<CuentaBancaria[]>([]);
+  hasLoaded = signal(false);
 
   cuentasResource = rxResource({
     request: () => ({
       offset: this.paginationService.currentPage(),
-      limit: 10,
+      limit: this.paginationService.currentLimit(),
       estado: 'todos' as const,
     }),
     loader: ({ request }) =>
       this.cuentasService.getCuentasBancos(request).pipe(
         tap((res) => {
+          this.cuentas.set(res.cuentas ?? []);
+          this.hasLoaded.set(true);
           const size = Math.ceil(res.count / request.limit);
           this.paginationService.totalItems.set(res.count);
           this.paginationService.pageSize.set(size);
@@ -73,7 +77,7 @@ export default class CuentasBancariasComponent {
       ),
   });
 
-  cuentas = computed(() => this.cuentasResource.value()?.cuentas ?? []);
+
 
   openCreateModal() {
     this.selectedAccount.set(null);

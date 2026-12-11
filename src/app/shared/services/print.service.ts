@@ -1321,303 +1321,288 @@ export class PrintService {
   <meta charset="UTF-8"/>
   <title>Prescripción ${p.numero}</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family:'Inter',sans-serif; font-size:11px; color:#1e293b; background:#fff; }
-
+    html, body {
+      width:100%;
+      font-family:'Inter',sans-serif;
+      font-size:9.5px;
+      color:#1e293b;
+      background:#fff;
+    }
+    .rx-sheet {
+      width:100%;
+      max-width:205mm;
+      margin:0 auto;
+      padding:8px 10px;
+      break-inside:avoid;
+      page-break-inside:avoid;
+    }
+    .rx-table {
+      width:100%;
+      border-collapse:collapse;
+    }
+    .rx-formula th {
+      background:#efefef;
+      padding:4px 3px;
+      font-size:7.5px;
+      font-weight:700;
+      color:#000000;
+      text-transform:uppercase;
+      letter-spacing:0.2px;
+      text-align:center;
+      border-bottom:1.5px solid #cbd5e1;
+      white-space:nowrap;
+    }
+    .rx-formula th.left { text-align:left; padding-left:6px; }
+    .rx-formula td {
+      padding:5px 3px;
+      font-size:9px;
+      text-align:center;
+      color:#0f172a;
+    }
+    .rx-formula td.eye {
+      text-align:left;
+      padding-left:6px;
+      font-weight:700;
+      color:#967425;
+      white-space:nowrap;
+    }
+    .rx-formula td.mono {
+      font-family:'Courier New',monospace;
+      font-weight:700;
+      font-size:9.5px;
+    }
     @media print {
-      @page { margin:0; size:A4; }
-      body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      @page { margin:5mm; }
+      html, body {
+        width:100%;
+        height:auto;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+      }
+      .rx-sheet {
+        max-width:100%;
+        padding:0;
+      }
     }
   </style>
 </head>
 <body>
 
-<table cellpadding="0" cellspacing="0" style="width:210mm;min-height:297mm;margin:0 auto;border-collapse:collapse;">
-<tr>
-  <td style="vertical-align:top;padding:28px 36px 20px 20px;">
+<div class="rx-sheet">
+  <!-- ═══════ HEADER ═══════ -->
+  <table class="rx-table" style="margin-bottom:8px;">
+    <tr>
+      <td style="width:68px;vertical-align:middle;padding-right:8px;">
+        <img src="${logo}" alt="Logo" style="max-width:64px;max-height:52px;object-fit:contain;display:block;"/>
+      </td>
 
-    <!-- ═══════ HEADER ═══════ -->
-    <table cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:16px;">
+      <td style="vertical-align:middle;text-align:center;padding:0 6px;">
+        <div style="font-size:11px;font-weight:800;color:#000000;text-transform:uppercase;letter-spacing:0.4px;">PRESCRIPCIÓN ÓPTICA / FÓRMULA MÉDICA</div>
+        <div style="margin-top:2px;line-height:1.35;color:#475569;font-size:8px;">
+          <strong style="color:#0f172a;font-size:8.5px;">${emp.nombre}</strong> · NIT: ${emp.nit}<br/>
+          ${emp.direccion}${emp.ciudad ? ' · ' + emp.ciudad : ''} · Tel: ${emp.telefono}${emp.email ? ' · ' + emp.email : ''}
+          ${emp.textoAdicional ? '<br/>' + emp.textoAdicional : ''}
+        </div>
+      </td>
+
+      <td style="width:108px;vertical-align:middle;text-align:right;padding-left:6px;">
+        <div style="border:1px solid #cbd5e1;border-radius:4px;padding:4px 6px;background:#f8fafc;text-align:center;">
+          <div style="font-size:7px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.4px;">FOLIO CLÍNICO</div>
+          <div style="font-size:9px;font-weight:800;color:#000000;margin:1px 0;">${p.numero}</div>
+          <div style="font-size:7.5px;color:#475569;margin-bottom:2px;">${fechaExamen}</div>
+          <div style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:7px;font-weight:700;text-transform:uppercase;background:${p.estado === 'ACTIVA' ? '#dcfce7;color:#166534;' : '#ffe4e6;color:#9f1239;'}">${p.estado}</div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ═══════ CLIENT & CONSULTATION INFO ═══════ -->
+  <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;border-collapse:separate;overflow:hidden;">
+    <tr>
+      <td style="vertical-align:top;padding:5px 8px;width:54%;">
+        <table class="rx-table">
+          <tr>
+            <td style="padding:1.5px 4px 1.5px 0;font-size:8.5px;font-weight:700;color:#000000;white-space:nowrap;width:68px;">Paciente:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;color:#0f172a;font-weight:600;">${clienteNombre}</td>
+          </tr>
+          <tr>
+            <td style="padding:1.5px 4px 1.5px 0;font-size:8.5px;font-weight:700;color:#000000;white-space:nowrap;">${tipoDocLabel}:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;color:#334155;">${clienteDoc} &nbsp;·&nbsp; <strong>Tel:</strong> ${clienteTel}</td>
+          </tr>
+          <tr>
+            <td style="padding:1.5px 4px 1.5px 0;font-size:8.5px;font-weight:700;color:#000000;white-space:nowrap;">Dirección:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;color:#334155;">${clienteDir}${clienteCiudad !== '—' ? ' (' + clienteCiudad + ')' : ''}</td>
+          </tr>
+          ${clienteEmail !== '—' ? `
+          <tr>
+            <td style="padding:1.5px 4px 1.5px 0;font-size:8.5px;font-weight:700;color:#000000;white-space:nowrap;">Email:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;color:#334155;">${clienteEmail}</td>
+          </tr>` : ''}
+        </table>
+      </td>
+
+      <td style="vertical-align:top;padding:5px 8px;width:46%;border-left:1px solid #cbd5e1;background:#f8fafc;">
+        <table class="rx-table">
+          <tr>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#64748b;">Fecha examen:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#334155;text-align:right;">${fechaExamen}</td>
+          </tr>
+          <tr>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#64748b;">Profesional:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#334155;text-align:right;">${profesionalNombre}</td>
+          </tr>
+          <tr>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#64748b;">Tipo examen:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:500;color:#334155;text-align:right;">${this.escapeHtml(tipoExamenNombre)}</td>
+          </tr>
+          <tr>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#64748b;">Próximo control:</td>
+            <td style="padding:1.5px 0;font-size:8.5px;font-weight:600;color:#967425;text-align:right;">${fechaControl}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ═══════ TABLA CLÍNICA DE REFRACCIÓN FINAL ═══════ -->
+  <div style="margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:9px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.4px;">FÓRMULA ÓPTICA FINAL</span>
+    <span style="font-size:8px;font-weight:700;color:#967425;background:#faf7f0;padding:1px 6px;border-radius:3px;border:1px solid #e5d7b5;">${tipoLenteLabel}</span>
+  </div>
+
+  <table class="rx-table rx-formula" style="margin-bottom:8px;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden;">
+    <thead>
       <tr>
-        <!-- Left: Logo -->
-        <td style="width:140px;vertical-align:top;padding-right:16px;">
-          <div style="font-size:28px;font-weight:800;color:#000000;line-height:1;margin-bottom:4px;letter-spacing:-0.5px;">
-            <img src="${logo}" alt="Logo" style="width:100px;height:100px;object-fit:contain;"/>
-          </div>
-        </td>
-
-        <!-- Center: Empresa info + Título -->
-        <td style="vertical-align:top;text-align:center;">
-          <div style="font-size:13px;font-weight:800;color:#000000;text-transform:uppercase;letter-spacing:0.5px;">PRESCRIPCIÓN ÓPTICA / FÓRMULA MÉDICA</div>
-          <div style="font-size:12px;font-weight:700;color:#000000;margin-top:2px;">NÚMERO ${p.numero}</div>
-          <div style="margin-top:6px;line-height:1.5;color:#475569;font-size:9.5px;">
-            <strong style="color:#334155;">${emp.nombre}</strong><br/>
-            NIT: ${emp.nit}<br/>
-            ${emp.telefono}<br/>
-            ${emp.email}<br/>
-            ${emp.direccion}<br/>
-            ${emp.ciudad}
-            ${emp.textoAdicional ? '<br/>' + emp.textoAdicional : ''}
-          </div>
-        </td>
-
-        <!-- Right: Folio badge -->
-        <td style="width:130px;vertical-align:top;text-align:right;">
-          <div style="border:1.5px solid #cbd5e1;border-radius:4px;padding:8px 10px;background:#f8fafc;text-align:center;">
-            <div style="font-size:8.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">FOLIO CLÍNICO</div>
-            <div style="font-size:10px;font-weight:800;color:#000000;margin:3px 0;letter-spacing:0.5px;">${p.numero}</div>
-            <div style="font-size:8.5px;color:#475569;margin-bottom:3px;">Fecha: <strong>${fechaExamen}</strong></div>
-            <div style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:8.5px;font-weight:700;text-transform:uppercase;background:${p.estado === 'ACTIVA' ? '#dcfce7;color:#166534;' : '#ffe4e6;color:#9f1239;'}">${p.estado}</div>
-          </div>
-        </td>
+        <th class="left">Ojo</th>
+        <th>Esfera (SPH)</th>
+        <th>Cilindro (CYL)</th>
+        <th>Eje</th>
+        <th>Adición (ADD)</th>
+        <th>AV Lej.</th>
+        <th>AV Próx.</th>
+        <th>Prisma</th>
       </tr>
-    </table>
-
-    <!-- ═══════ CLIENT & CONSULTATION INFO ═══════ -->
-    <table cellpadding="0" cellspacing="0" style="width:100%;border:1.5px solid #cbd5e1;border-radius:4px;margin-bottom:16px;border-collapse:separate;overflow:hidden;">
+    </thead>
+    <tbody>
+      <tr style="background:#faf7f0;">
+        <td class="eye" style="border-bottom:1px solid #cbd5e1;">OD (Derecho)</td>
+        <td class="mono" style="border-bottom:1px solid #cbd5e1;">${fmtDiopter(p.ojoDerecho?.esfera)}</td>
+        <td class="mono" style="border-bottom:1px solid #cbd5e1;">${fmtDiopter(p.ojoDerecho?.cilindro)}</td>
+        <td class="mono" style="border-bottom:1px solid #cbd5e1;">${fmtAxis(p.ojoDerecho?.eje)}</td>
+        <td class="mono" style="border-bottom:1px solid #cbd5e1;font-weight:600;color:#334155;">${fmtDiopter(p.ojoDerecho?.adicion)}</td>
+        <td style="border-bottom:1px solid #cbd5e1;font-weight:600;color:#334155;">${p.ojoDerecho?.agudezaLejana || '—'}</td>
+        <td style="border-bottom:1px solid #cbd5e1;font-weight:600;color:#334155;">${p.ojoDerecho?.agudezaProxima || '—'}</td>
+        <td style="border-bottom:1px solid #cbd5e1;color:#64748b;">${p.ojoDerecho?.prisma || '—'}</td>
+      </tr>
       <tr>
-        <!-- Paciente -->
-        <td style="vertical-align:top;padding:10px 14px;width:55%;">
-          <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:700;color:#000000;width:95px;">${tipoDocLabel}:</td>
-              <td style="padding:3px 0;font-size:10px;color:#334155;">${clienteDoc}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:700;color:#000000;">Paciente:</td>
-              <td style="padding:3px 0;font-size:10px;color:#334155;font-weight:600;">${clienteNombre}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:700;color:#000000;">Teléfono:</td>
-              <td style="padding:3px 0;font-size:10px;color:#334155;">${clienteTel}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:700;color:#000000;">Dirección:</td>
-              <td style="padding:3px 0;font-size:10px;color:#334155;">${clienteDir}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:700;color:#000000;">Ciudad / Email:</td>
-              <td style="padding:3px 0;font-size:10px;color:#334155;">${clienteCiudad !== '—' ? clienteCiudad + ' / ' : ''}${clienteEmail}</td>
-            </tr>
-          </table>
-        </td>
-
-        <!-- Profesional y Consulta -->
-        <td style="vertical-align:top;padding:10px 14px;width:45%;border-left:1.5px solid #cbd5e1;background:#f8fafc;">
-          <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#64748b;">Fecha examen:</td>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#334155;text-align:right;">${fechaExamen}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#64748b;">Profesional tratante:</td>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#334155;text-align:right;">${profesionalNombre}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#64748b;">Tipo de examen:</td>
-              <td style="padding:3px 0;font-size:10px;font-weight:500;color:#334155;text-align:right;">${this.escapeHtml(tipoExamenNombre)}</td>
-            </tr>
-            <tr>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#64748b;">Próximo control:</td>
-              <td style="padding:3px 0;font-size:10px;font-weight:600;color:#967425;text-align:right;">${fechaControl}</td>
-            </tr>
-          </table>
-        </td>
+        <td class="eye">OI (Izquierdo)</td>
+        <td class="mono">${fmtDiopter(p.ojoIzquierdo?.esfera)}</td>
+        <td class="mono">${fmtDiopter(p.ojoIzquierdo?.cilindro)}</td>
+        <td class="mono">${fmtAxis(p.ojoIzquierdo?.eje)}</td>
+        <td class="mono" style="font-weight:600;color:#334155;">${fmtDiopter(p.ojoIzquierdo?.adicion)}</td>
+        <td style="font-weight:600;color:#334155;">${p.ojoIzquierdo?.agudezaLejana || '—'}</td>
+        <td style="font-weight:600;color:#334155;">${p.ojoIzquierdo?.agudezaProxima || '—'}</td>
+        <td style="color:#64748b;">${p.ojoIzquierdo?.prisma || '—'}</td>
       </tr>
-    </table>
+    </tbody>
+  </table>
 
-    <!-- ═══════ TABLA CLÍNICA DE REFRACCIÓN FINAL ═══════ -->
-    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.5px;">FÓRMULA ÓPTICA FINAL</span>
-      <span style="font-size:9.5px;font-weight:700;color:#967425;background:#faf7f0;padding:2px 8px;border-radius:4px;border:1px solid #e5d7b5;">${tipoLenteLabel}</span>
-    </div>
+  <!-- ═══════ ESPECIFICACIONES TÉCNICAS & MATERIAL ═══════ -->
+  <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
+    <tr>
+      <td style="padding:4px 7px;font-size:8px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
+        <strong style="color:#0f172a;display:block;margin-bottom:1px;text-transform:uppercase;font-size:7px;">Diseño / Tipo</strong>
+        ${p.tipoLenteDescripcion || p.tipoLente || '—'}
+      </td>
+      <td style="padding:4px 7px;font-size:8px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
+        <strong style="color:#0f172a;display:block;margin-bottom:1px;text-transform:uppercase;font-size:7px;">Uso Indicado</strong>
+        ${p.usoIndicado || '—'}
+      </td>
+      <td style="padding:4px 7px;font-size:8px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
+        <strong style="color:#0f172a;display:block;margin-bottom:1px;text-transform:uppercase;font-size:7px;">Material</strong>
+        ${p.material || '—'}
+      </td>
+      <td style="padding:4px 7px;font-size:8px;color:#475569;width:25%;">
+        <strong style="color:#0f172a;display:block;margin-bottom:1px;text-transform:uppercase;font-size:7px;">Filtros / Tratamiento</strong>
+        ${p.filtroTratamiento || '—'}
+      </td>
+    </tr>
+  </table>
 
-    <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-bottom:16px;border:1.5px solid #cbd5e1;border-radius:4px;overflow:hidden;">
-      <thead>
-        <tr style="background:#efefef;">
-          <th style="padding:8px 8px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:left;width:120px;border-bottom:1.5px solid #cbd5e1;">Ojo</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">Esfera (SPH)</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">Cilindro (CYL)</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">Eje (AXIS)</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">Adición (ADD)</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">AV Lejana</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">AV Próxima</th>
-          <th style="padding:8px 6px;font-size:9px;font-weight:700;color:#000000;text-transform:uppercase;letter-spacing:0.5px;text-align:center;border-bottom:1.5px solid #cbd5e1;">Prisma (Δ)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr style="background:#faf7f0;">
-          <td style="padding:8px 8px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:700;color:#967425;">
-            OD (Ojo Derecho)
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoDerecho?.esfera)}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoDerecho?.cilindro)}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtAxis(p.ojoDerecho?.eje)}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:600;color:#334155;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoDerecho?.adicion)}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:600;color:#334155;text-align:center;">
-            ${p.ojoDerecho?.agudezaLejana || '—'}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:10.5px;font-weight:600;color:#334155;text-align:center;">
-            ${p.ojoDerecho?.agudezaProxima || '—'}
-          </td>
-          <td style="padding:8px 6px;border-bottom:1px solid #cbd5e1;font-size:10px;color:#64748b;text-align:center;">
-            ${p.ojoDerecho?.prisma || '—'}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:8px 8px;font-size:10.5px;font-weight:700;color:#967425;">
-            OI (Ojo Izquierdo)
-          </td>
-          <td style="padding:8px 6px;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoIzquierdo?.esfera)}
-          </td>
-          <td style="padding:8px 6px;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoIzquierdo?.cilindro)}
-          </td>
-          <td style="padding:8px 6px;font-size:11.5px;font-weight:700;color:#0f172a;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtAxis(p.ojoIzquierdo?.eje)}
-          </td>
-          <td style="padding:8px 6px;font-size:10.5px;font-weight:600;color:#334155;text-align:center;font-family:'Courier New',monospace;">
-            ${fmtDiopter(p.ojoIzquierdo?.adicion)}
-          </td>
-          <td style="padding:8px 6px;font-size:10.5px;font-weight:600;color:#334155;text-align:center;">
-            ${p.ojoIzquierdo?.agudezaLejana || '—'}
-          </td>
-          <td style="padding:8px 6px;font-size:10.5px;font-weight:600;color:#334155;text-align:center;">
-            ${p.ojoIzquierdo?.agudezaProxima || '—'}
-          </td>
-          <td style="padding:8px 6px;font-size:10px;color:#64748b;text-align:center;">
-            ${p.ojoIzquierdo?.prisma || '—'}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  ${hasContactData ? `
+  <!-- ═══════ PARÁMETROS CONTACTO ═══════ -->
+  <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
+    <tr>
+      <td style="padding:4px 6px;font-size:8px;color:#475569;border-right:1px solid #cbd5e1;width:20%;"><strong>Marca:</strong> ${cd.marca || '—'}</td>
+      <td style="padding:4px 6px;font-size:8px;color:#475569;border-right:1px solid #cbd5e1;width:20%;"><strong>Curva Base:</strong> ${cd.curvaBase || '—'}</td>
+      <td style="padding:4px 6px;font-size:8px;color:#475569;border-right:1px solid #cbd5e1;width:20%;"><strong>Diámetro:</strong> ${cd.diametro || '—'}</td>
+      <td style="padding:4px 6px;font-size:8px;color:#475569;border-right:1px solid #cbd5e1;width:20%;"><strong>Reemplazo:</strong> ${cd.frecuenciaReemplazo || '—'}</td>
+      <td style="padding:4px 6px;font-size:8px;color:#475569;width:20%;"><strong>Cuidados:</strong> ${cd.cuidados || cd.materialContacto || '—'}</td>
+    </tr>
+  </table>
+  ` : ''}
 
-    <!-- ═══════ ESPECIFICACIONES TÉCNICAS & MATERIAL ═══════ -->
-    <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:16px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
-      <tr>
-        <td style="padding:8px 12px;font-size:9.5px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
-          <strong style="color:#0f172a;display:block;margin-bottom:2px;text-transform:uppercase;font-size:8.5px;">Diseño / Tipo</strong>
-          ${p.tipoLenteDescripcion || p.tipoLente || '—'}
-        </td>
-        <td style="padding:8px 12px;font-size:9.5px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
-          <strong style="color:#0f172a;display:block;margin-bottom:2px;text-transform:uppercase;font-size:8.5px;">Uso Indicado</strong>
-          ${p.usoIndicado}
-        </td>
-        <td style="padding:8px 12px;font-size:9.5px;color:#475569;border-right:1px solid #e2e8f0;width:25%;">
-          <strong style="color:#0f172a;display:block;margin-bottom:2px;text-transform:uppercase;font-size:8.5px;">Material</strong>
-          ${p.material}
-        </td>
-        <td style="padding:8px 12px;font-size:9.5px;color:#475569;width:25%;">
-          <strong style="color:#0f172a;display:block;margin-bottom:2px;text-transform:uppercase;font-size:8.5px;">Filtros / Tratamiento</strong>
-          ${p.filtroTratamiento}
-        </td>
-      </tr>
-    </table>
+  ${hasLensometry ? `
+  <!-- ═══════ LENSOMETRÍA PREVIA ═══════ -->
+  <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
+    <tr>
+      <td style="padding:4px 8px;font-size:8px;color:#475569;border-right:1px solid #cbd5e1;width:50%;font-family:'Courier New',monospace;">
+        <strong>Lensometría OD:</strong> Sph ${fmtDiopter(l?.derecho?.esfera)} | Cyl ${fmtDiopter(l?.derecho?.cilindro)} | Eje ${fmtAxis(l?.derecho?.eje)}
+      </td>
+      <td style="padding:4px 8px;font-size:8px;color:#475569;width:50%;font-family:'Courier New',monospace;">
+        <strong>Lensometría OI:</strong> Sph ${fmtDiopter(l?.izquierdo?.esfera)} | Cyl ${fmtDiopter(l?.izquierdo?.cilindro)} | Eje ${fmtAxis(l?.izquierdo?.eje)}
+      </td>
+    </tr>
+  </table>
+  ` : ''}
 
-    ${hasContactData ? `
-    <!-- ═══════ PARÁMETROS CONTACTO ═══════ -->
-    <div style="font-size:10px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Parámetros de Adaptación Corneal</div>
-    <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:16px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
-      <tr>
-        <td style="padding:7px 10px;font-size:9.5px;color:#475569;border-right:1px solid #cbd5e1;width:20%;">
-          <strong>Marca:</strong> ${cd.marca || '—'}
-        </td>
-        <td style="padding:7px 10px;font-size:9.5px;color:#475569;border-right:1px solid #cbd5e1;width:20%;">
-          <strong>Curva Base:</strong> ${cd.curvaBase || '—'}
-        </td>
-        <td style="padding:7px 10px;font-size:9.5px;color:#475569;border-right:1px solid #cbd5e1;width:20%;">
-          <strong>Diámetro:</strong> ${cd.diametro || '—'}
-        </td>
-        <td style="padding:7px 10px;font-size:9.5px;color:#475569;border-right:1px solid #cbd5e1;width:20%;">
-          <strong>Reemplazo:</strong> ${cd.frecuenciaReemplazo || '—'}
-        </td>
-        <td style="padding:7px 10px;font-size:9.5px;color:#475569;width:20%;">
-          <strong>Cuidados:</strong> ${cd.cuidados || cd.materialContacto || '—'}
-        </td>
-      </tr>
-    </table>
+  <!-- ═══════ INDICACIONES & OBSERVACIONES ═══════ -->
+  <table class="rx-table" style="margin-bottom:8px;">
+    <tr>
+      <td style="vertical-align:top;padding-right:4px;width:50%;">
+        <div style="border:1px solid #cbd5e1;border-radius:4px;padding:5px 7px;min-height:36px;">
+          <div style="font-size:7.5px;font-weight:700;color:#334155;margin-bottom:2px;text-transform:uppercase;">Indicaciones de Adaptación</div>
+          <div style="font-size:8px;color:#475569;line-height:1.35;white-space:pre-line;">${p.indicaciones || 'Ninguna especificada.'}</div>
+        </div>
+      </td>
+      <td style="vertical-align:top;padding-left:4px;width:50%;">
+        <div style="border:1px solid #cbd5e1;border-radius:4px;padding:5px 7px;min-height:36px;">
+          <div style="font-size:7.5px;font-weight:700;color:#334155;margin-bottom:2px;text-transform:uppercase;">Recomendaciones Visuales</div>
+          <div style="font-size:8px;color:#475569;line-height:1.35;white-space:pre-line;">${p.recomendaciones || 'Ninguna especificada.'}</div>
+        </div>
+      </td>
+    </tr>
+    ${p.observaciones ? `
+    <tr>
+      <td colspan="2" style="padding-top:5px;">
+        <div style="border:1px solid #cbd5e1;border-radius:4px;padding:5px 7px;">
+          <div style="font-size:7.5px;font-weight:700;color:#334155;margin-bottom:2px;text-transform:uppercase;">Observaciones Clínicas / Montaje</div>
+          <div style="font-size:8px;color:#475569;line-height:1.35;white-space:pre-line;">${p.observaciones}</div>
+        </div>
+      </td>
+    </tr>
     ` : ''}
+  </table>
 
-    ${hasLensometry ? `
-    <!-- ═══════ LENSOMETRÍA PREVIA ═══════ -->
-    <div style="font-size:10px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Lensometría</div>
-    <table cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:16px;border-collapse:separate;overflow:hidden;background:#f8fafc;">
-      <tr>
-        <td style="padding:7px 12px;font-size:9.5px;color:#475569;border-right:1px solid #cbd5e1;width:50%;font-family:'Courier New',monospace;">
-          <strong>OD Previo:</strong> Sph: ${fmtDiopter(l?.derecho?.esfera)} | Cyl: ${fmtDiopter(l?.derecho?.cilindro)} | Eje: ${fmtAxis(l?.derecho?.eje)}
-        </td>
-        <td style="padding:7px 12px;font-size:9.5px;color:#475569;width:50%;font-family:'Courier New',monospace;">
-          <strong>OI Previo:</strong> Sph: ${fmtDiopter(l?.izquierdo?.esfera)} | Cyl: ${fmtDiopter(l?.izquierdo?.cilindro)} | Eje: ${fmtAxis(l?.izquierdo?.eje)}
-        </td>
-      </tr>
-    </table>
-    ` : ''}
-
-    <!-- ═══════ INDICACIONES & OBSERVACIONES ═══════ -->
-    <table cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:20px;">
-      <tr>
-        <td style="vertical-align:top;padding-right:8px;width:50%;">
-          <div style="border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;min-height:65px;">
-            <div style="font-size:9.5px;font-weight:700;color:#334155;margin-bottom:3px;text-transform:uppercase;">Indicaciones de Adaptación</div>
-            <div style="font-size:9px;color:#475569;line-height:1.45;white-space:pre-line;">${p.indicaciones || 'Ninguna especificada.'}</div>
-          </div>
-        </td>
-        <td style="vertical-align:top;padding-left:8px;width:50%;">
-          <div style="border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;min-height:65px;">
-            <div style="font-size:9.5px;font-weight:700;color:#334155;margin-bottom:3px;text-transform:uppercase;">Recomendaciones Visuales</div>
-            <div style="font-size:9px;color:#475569;line-height:1.45;white-space:pre-line;">${p.recomendaciones || 'Ninguna especificada.'}</div>
-          </div>
-        </td>
-      </tr>
-      ${p.observaciones ? `
-      <tr>
-        <td colspan="2" style="padding-top:10px;">
-          <div style="border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;">
-            <div style="font-size:9.5px;font-weight:700;color:#334155;margin-bottom:3px;text-transform:uppercase;">Observaciones Clínicas / Montaje</div>
-            <div style="font-size:9px;color:#475569;line-height:1.45;white-space:pre-line;">${p.observaciones}</div>
-          </div>
-        </td>
-      </tr>
-      ` : ''}
-    </table>
-
-    <!-- ═══════ FIRMA DEL PROFESIONAL & PIE DE PÁGINA ═══════ -->
-    <table cellpadding="0" cellspacing="0" style="width:100%;margin-top:25px;margin-bottom:10px;">
-      <tr>
-        <td style="vertical-align:bottom;font-size:8.5px;color:#94a3b8;width:55%;line-height:1.4;">
-          Documento clínico generado electrónicamente.<br/>
-          Válido para formulación y elaboración en laboratorio óptico autorizado.<br/>
-          Control sugerido: <strong>${fechaControl}</strong>
-        </td>
-        <td style="text-align:center;width:45%;vertical-align:bottom;">
-          ${firmaProfesional ? `<img src="${this.escapeHtml(firmaProfesional)}" alt="Firma de ${this.escapeHtml(profesionalNombre)}" style="display:block;max-width:180px;max-height:65px;object-fit:contain;margin:0 auto 3px;"/>` : ''}
-          <div style="border-bottom:1.5px solid #0f172a;margin:0 auto 4px auto;width:220px;"></div>
-          <div style="font-size:10.5px;font-weight:700;color:#0f172a;">${this.escapeHtml(profesionalNombre)}</div>
-          <div style="font-size:8.5px;color:#64748b;">${this.escapeHtml(p.profesional?.especialidad || 'Profesional responsable')}${p.profesional?.registroProfesional ? ` · Registro ${this.escapeHtml(p.profesional.registroProfesional)}` : ''}</div>
-        </td>
-      </tr>
-    </table>
-
-  </td>
-
-  <!-- Barra vertical derecha con marca de texto -->
-  <td style="width:22px;position:relative;">
-    <div style="position:absolute;top:50%;left:99%;transform:translate(-50%,-50%) rotate(90deg);color:#000000;font-size:10px;letter-spacing:1px;font-weight:600;white-space:nowrap;opacity:0.3;">
-      Documento generado con software contable propio
-    </div>
-  </td>
-</tr>
-</table>
+  <!-- ═══════ FIRMA DEL PROFESIONAL & PIE DE PÁGINA ═══════ -->
+  <table class="rx-table" style="margin-top:8px;">
+    <tr>
+      <td style="vertical-align:bottom;font-size:7.5px;color:#64748b;width:56%;line-height:1.35;">
+        Documento clínico generado electrónicamente.<br/>
+        Válido para formulación y elaboración en laboratorio óptico autorizado.<br/>
+        Control sugerido: <strong style="color:#0f172a;">${fechaControl}</strong>
+      </td>
+      <td style="text-align:center;width:44%;vertical-align:bottom;">
+        ${firmaProfesional ? `<img src="${this.escapeHtml(firmaProfesional)}" alt="Firma de ${this.escapeHtml(profesionalNombre)}" style="display:block;max-width:140px;max-height:42px;object-fit:contain;margin:0 auto 2px;"/>` : '<div style="height:26px;"></div>'}
+        <div style="border-bottom:1px solid #0f172a;margin:0 auto 3px auto;width:170px;max-width:95%;"></div>
+        <div style="font-size:9px;font-weight:700;color:#0f172a;">${this.escapeHtml(profesionalNombre)}</div>
+        <div style="font-size:7.5px;color:#64748b;">${this.escapeHtml(p.profesional?.especialidad || 'Profesional responsable')}${p.profesional?.registroProfesional ? ` · Reg. ${this.escapeHtml(p.profesional.registroProfesional)}` : ''}</div>
+      </td>
+    </tr>
+  </table>
+</div>
 
 </body>
 </html>`;

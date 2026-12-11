@@ -12,16 +12,16 @@
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="p-6">
-            @if (notasResource.isLoading()) {
+            @if (!hasLoaded() && notasResource.isLoading()) {
             <div class="py-12 flex justify-center items-center">
                 <app-loader />
             </div>
-            } @else if (notasResource.error()) {
+            } @else if (notasResource.error() && !hasLoaded()) {
             <div class="py-8">
                 <app-error-pages />
             </div>
             } @else {
-            <app-table-notas-soporte [notas]="notasResource.value()?.data || []" (filterChange)="onFilterChange($event)"
+            <app-table-notas-soporte [notas]="notas()" [loading]="notasResource.isLoading()" [activeFilters]="filters()" (filterChange)="onFilterChange($event)"
                 (pageChange)="onPageChange($event)" (delete)="confirmDelete($event)"
                 (anular)="confirmAnular($event)"
                 (registrarBorrador)="onRegistrarBorrador($event)" (reintentarAsiento)="onReintentarAsiento($event)">

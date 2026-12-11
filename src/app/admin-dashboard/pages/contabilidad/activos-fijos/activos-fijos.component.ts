@@ -72,6 +72,7 @@ export class ActivosFijosComponent {
   isRetirarModalOpen = signal(false);
   isDetailsModalOpen = signal(false);
   loading = signal(false);
+  hasLoaded = signal(false);
 
   selectedAsset = signal<ActivoFijo | null>(null);
   depreciaciones = signal<DepreciacionActivoFijo[]>([]);
@@ -114,6 +115,7 @@ export class ActivosFijosComponent {
       this.estadoSignal();
       this.tipoSignal();
       this.paginationService.currentPage();
+      this.paginationService.currentLimit();
       this.cargar();
     });
   }
@@ -122,13 +124,14 @@ export class ActivosFijosComponent {
     this.loading.set(true);
     this.activosService.getActivosFijos({
       page: this.paginationService.currentPage(),
-      limit: 10,
+      limit: this.paginationService.currentLimit(),
       busqueda: this.textoSignal() || undefined,
       estado: this.estadoSignal() || undefined,
       tipo: this.tipoSignal() || undefined
     }).subscribe({
       next: (res) => {
         this.activosData.set(res);
+        this.hasLoaded.set(true);
         this.loading.set(false);
         this.paginationService.totalItems.set(res.meta.total);
         this.paginationService.pageSize.set(res.meta.totalPages);

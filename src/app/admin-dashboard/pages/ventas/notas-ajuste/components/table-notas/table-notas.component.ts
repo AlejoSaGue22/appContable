@@ -24,6 +24,7 @@ export class TableNotasComponent {
     private catalogs = inject(CatalogsStore);
 
     notaData = input.required<NotaAjuste[]>();
+    loading = input<boolean>(false);
     activeFilters = input<NotaFilters>({});
 
     // Output events

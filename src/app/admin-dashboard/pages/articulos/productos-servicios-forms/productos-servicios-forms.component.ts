@@ -178,12 +178,12 @@ export class ProductosServiciosFormsComponent {
     }
 
     async onCancel() {
-        this.formProductos.reset();
         if (this.isModal()) {
             this.cancel.emit();
         } else {
             await this.router.navigateByUrl('/panel/articles');
         }
+        this.formProductos.reset();
     }
 
 }

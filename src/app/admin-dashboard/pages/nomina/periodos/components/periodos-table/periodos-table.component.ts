@@ -17,6 +17,7 @@ import { PaginationComponent } from '@shared/components/pagination/pagination';
 })
 export class PeriodosTableComponent {
   periodos = input<PeriodoNomina[]>([]);
+  loading = input<boolean>(false);
 
   gestionarEmpleados = output<PeriodoNomina>();
   liquidar = output<PeriodoNomina>();

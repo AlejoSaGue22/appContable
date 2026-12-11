@@ -202,6 +202,7 @@ export class ComprobanteVentasFormsPageComponent implements OnInit {
               this.productoServicios.getProductos({
                 limit: 10,
                 offset: 0,
+                soloActivos: true,
                 search: search || undefined,
               }).pipe(
                 map((response) => response.articulos ?? []),
@@ -327,6 +328,7 @@ export class ComprobanteVentasFormsPageComponent implements OnInit {
       productos: this.productoServicios.getProductos({
         limit: 10,
         offset: 0,
+        soloActivos: true,
         // venta_compra: 'venta',
       }),
     }).subscribe({

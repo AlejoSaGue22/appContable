@@ -93,6 +93,10 @@ export interface CxpResponse {
 export interface CxFiltros {
     clienteId?: string;
     proveedorId?: string;
+    facturaNumero?: string;
+    terceroNombre?: string;
+    fechaInicio?: string;
+    fechaFin?: string;
     paymentStatus?: PaymentStatus;
     soloVencidas?: boolean;
     page: number;
@@ -332,7 +336,9 @@ export interface MovimientosFiltros {
     medioPago?: MedioPago;
     clienteId?: string;
     proveedorId?: string;
-    busqueda?: string;
+    numeroComprobante?: string;
+    numeroFactura?: string;
+    terceroNombre?: string;
     page?: number;
     limit?: number;
 }

@@ -2,9 +2,9 @@
 
 <div class="w-full space-y-6 animate-fade-in">
   <div class="w-full flex items-center justify-between">
-    <app-tabs [tabs]="tabItems" [(activeTab)]="activeTab" variant="underline" color="green" />
+    <app-tabs [tabs]="tabItems" [(activeTab)]="activeTab" variant="underline" color="blue" />
     <a routerLink="nuevo"
-      class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-green-600 text-white hover:bg-green-700 transition-all rounded-xl shadow-md cursor-pointer">
+      class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition-all rounded-xl shadow-md cursor-pointer">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
         stroke-width="2.5">
         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -31,10 +31,18 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input [formControl]="filtroTexto"
+            <input [formControl]="filtroNumeroFactura"
               class="pl-9 pr-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 transition-all w-72"
-              placeholder="Buscar cliente o factura..." />
+              placeholder="N° de factura..." />
           </div>
+
+          <input [formControl]="filtroCliente"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:border-blue-500/50 w-56"
+            placeholder="Cliente..." />
+          <input type="date" [formControl]="filtroFechaInicio"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:border-blue-500/50" />
+          <input type="date" [formControl]="filtroFechaFin"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:border-blue-500/50" />
 
           <select [formControl]="filtroEstado"
             class="text-sm bg-white border border-gray-100 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 shadow-sm cursor-pointer transition-all">
@@ -44,14 +52,15 @@
             <option value="vencida">Vencida</option>
           </select>
 
-          <button (click)="cargar()" [disabled]="loading()"
-            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border border-gray-100 rounded-xl cursor-pointer hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.animate-spin]="loading()" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-            </svg>
-            Actualizar
+          <button type="button" (click)="cargar()" [disabled]="loading()"
+            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-blue-600 text-white rounded-xl cursor-pointer hover:bg-blue-700 shadow-sm transition-all disabled:opacity-50">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Buscar
+          </button>
+          <button type="button" (click)="limpiarFiltrosFacturas()" [disabled]="loading()"
+            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-gray-500 text-white rounded-xl cursor-pointer hover:bg-gray-700 shadow-sm transition-all disabled:opacity-50">
+            <i class="fa-solid fa-eraser"></i>
+            Limpiar
           </button>
         </div>
       </div>
@@ -81,26 +90,21 @@
             @for (item of itemsFiltrados(); track item.facturaId) {
             <tr [class.bg-red-50]="item.paymentStatus === 'vencido'">
               <td>
-                <span class="font-mono font-semibold">{{
-                  item.numeroFactura
-                  }}</span>
+                <span class="font-mono font-semibold">{{ item.numeroFactura }}</span>
               </td>
               <td>
-                <span>{{
-                  item.clienteNombre
-                  }}</span>
+                <span>{{ item.clienteNombre }}</span>
               </td>
               <td class="text-center">
-                <span class="text-slate-600">{{
-                  item.fechaVencimiento
+                <span class="text-slate-600">{{ item.fechaVencimiento
                   ? (item.fechaVencimiento | date: "dd/MM/yyyy")
-                  : "—"
-                  }}</span>
+                  : "—" }}</span>
               </td>
               <td class="text-center">
                 @if (item.diasVencida < 0) { <span
                   class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-                  {{ item.diasVencida * -1 }}d</span>
+                  {{ item.diasVencida * -1 }}d
+                  </span>
                   } @else if (item.diasVencida > 0) {
                   <span
                     class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">+{{
@@ -140,8 +144,8 @@
                   {{ etiquetaEstado(item.paymentStatus) }}
                 </span>
               </td>
-              <td class="text-right">
-                <div class="flex items-center justify-end gap-2">
+              <td class="text-center">
+                <div class="flex items-center justify-center gap-2">
                   <button type="button" (click)="abrirHistorial(item)"
                     class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer rounded-xl transition-all flex items-center gap-1"
                     title="Ver historial de cobros">
@@ -153,7 +157,7 @@
                     Historial
                   </button>
                   <button type="button" (click)="abrirCobro(item)"
-                    class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold cursor-pointer rounded-xl transition-all flex items-center gap-1">
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer rounded-xl transition-all flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" stroke-width="2.5">
                       <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -191,7 +195,7 @@
       </div>
 
       @if (itemsFiltrados().length > 0) {
-      <app-pagination [length]="itemsFiltrados().length" />
+      <app-pagination [length]="itemsFiltrados().length" [showPageSize]="true" />
       }
     </div>
   </div>
@@ -203,8 +207,8 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
     <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" viewBox="0 0 24 24" fill="none"
+        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
             <polyline points="17 6 23 6 23 12"></polyline>
@@ -214,11 +218,8 @@
           <p class="text-xs font-semibold  text-slate-400">
             Total Cobrado
           </p>
-          <p class="text-lg font-bold text-green-700">
-            {{
-            cobrosData().resumen.totalCobros
-            | currency: "" : "symbol-narrow" : "1.0-0"
-            }}
+          <p class="text-lg font-bold text-blue-700">
+            {{ cobrosData().resumen.totalCobros | currency: "" : "symbol-narrow" : "1.0-0" }}
           </p>
         </div>
       </div>
@@ -249,11 +250,7 @@
     <div class="p-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <h3 class="text-lg font-medium text-slate-700 flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2">
-            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-            <polyline points="17 6 23 6 23 12"></polyline>
-          </svg>
+          <i class="fa-solid fa-down-long h-5 w-5 mr-2 mt-1.5 text-blue-600"></i>
           Cobros Registrados
         </h3>
         <div class="flex gap-3">
@@ -264,25 +261,36 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input [formControl]="cobrosFiltroTexto"
+            <input [formControl]="cobrosNumeroComprobante"
               class="pl-9 pr-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 transition-all w-full sm:w-72"
-              placeholder="Buscar por factura o cliente..." />
+              placeholder="N° comprobante..." />
           </div>
+          <input [formControl]="cobrosNumeroFactura"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm w-48 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 transition-all"
+            placeholder="N° factura..." />
+          <input [formControl]="cobrosTercero"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm w-48 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 hover:border-gray-200 transition-all"
+            placeholder="Cliente..." />
+          <input type="date" [formControl]="cobrosFechaInicio"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm" />
+          <input type="date" [formControl]="cobrosFechaFin"
+            class="px-3 py-2.5 text-sm bg-white border border-gray-100 rounded-xl shadow-sm" />
           <button (click)="cargarCobros()" [disabled]="cobrosLoading()"
-            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-green-600 text-white rounded-xl cursor-pointer hover:bg-green-700 shadow-sm transition-all disabled:opacity-50">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" [class.animate-spin]="cobrosLoading()"
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-            </svg>
+            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-blue-600 text-white rounded-xl cursor-pointer hover:bg-blue-700 shadow-sm transition-all disabled:opacity-50">
+            <i class="fa-solid fa-magnifying-glass"></i>
             Buscar
+          </button>
+          <button type="button" (click)="limpiarFiltrosCobros()" [disabled]="cobrosLoading()"
+            class="flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold bg-gray-500 text-white rounded-xl cursor-pointer hover:bg-gray-700 shadow-sm transition-all disabled:opacity-50">
+            <i class="fa-solid fa-eraser"></i>
+            Limpiar
           </button>
         </div>
       </div>
 
       @if (cobrosLoading()) {
-      <div class="w-full h-1 bg-green-100 rounded-full mb-4 overflow-hidden">
-        <div class="h-full bg-green-500 rounded-full animate-pulse w-3/4"></div>
+      <div class="w-full h-1 bg-blue-100 rounded-full mb-4 overflow-hidden">
+        <div class="h-full bg-blue-500 rounded-full animate-pulse w-3/4"></div>
       </div>
       }
 
@@ -310,17 +318,14 @@
                 {{ item.fecha | date: "dd/MM/yyyy" }}
               </td>
               <td>
-                <span class="font-mono font-semibold">{{
-                  item.numeroFactura
-                  }}</span>
+                <span class="font-mono font-semibold">{{ item.numeroFactura }}</span>
               </td>
               <td>
                 {{ item.contraparteNombre }}
               </td>
               <td class="text-right tabular-nums">
-                <span class="font-semibold text-green-700">{{
-                  item.monto | currency: "" : "symbol-narrow" : "1.0-0"
-                  }}</span>
+                <span class="font-semibold text-green-700">{{ item.monto | currency: "" : "symbol-narrow" :
+                  "1.0-0"}}</span>
               </td>
               <td class="text-slate-600 capitalize">
                 {{ etiquetaMedio(item.medioPago) }}
@@ -371,7 +376,7 @@
       </div>
 
       @if (cobrosData().items.length > 0) {
-      <app-pagination [length]="cobrosData().items.length" />
+      <app-pagination [length]="cobrosData().items.length" [showPageSize]="true" />
       }
     </div>
   </div>

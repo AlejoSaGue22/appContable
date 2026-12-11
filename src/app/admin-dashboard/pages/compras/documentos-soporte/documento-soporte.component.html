@@ -1,16 +1,16 @@
 <div class="space-y-6 animate-fade-in">
-    @if ( documentosSoporteResource.isLoading() ) {
+    <header-title-page [titleHead]="headTitle" />
+
+    @if (!hasLoaded() && documentosSoporteResource.isLoading()) {
     <div class="flex flex-col gap-3 justify-center items-center h-screen">
         <app-loader />
         <p class="text-sm text-gray-400 animate-pulse">Consultando documentos soporte...</p>
     </div>
     }
 
-    @if (documentosSoporteResource.hasValue() ) {
-    <header-title-page [titleHead]="headTitle" />
-
+    @if (hasLoaded()) {
     <!-- Table and Filters Modernized -->
-    <app-table-documentos-soporte [documentoData]="documentosSoporteResource.value().data" [busy]="isProcessing()" [activeFilters]="filters()" [userAuth]="user"
+    <app-table-documentos-soporte [documentoData]="documentos()" [loading]="documentosSoporteResource.isLoading()" [busy]="isProcessing()" [activeFilters]="filters()" [userAuth]="user"
         (filterChange)="onFilterChange($event)" (anular)="openModalItem($event, 'anular')"
         (delete)="openModalItem($event, 'delete')" (register)="openModalItem($event, 'register')"
         (emitir)="openModalItem($event, 'emitir')"

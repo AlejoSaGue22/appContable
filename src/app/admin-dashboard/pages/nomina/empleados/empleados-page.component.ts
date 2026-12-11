@@ -30,6 +30,7 @@ export default class EmpleadosPageComponent {
   private router = inject(Router);
 
   empleados = signal<Empleado[]>([]);
+  loading = signal<boolean>(false);
   cargos = signal<Cargo[]>([]);
   filters = signal<any>({});
 
@@ -42,6 +43,7 @@ export default class EmpleadosPageComponent {
 
     // Reload employees when filters or pagination page changes
     effect(() => {
+      this.paginationService.currentLimit();
       this.loadEmpleados();
     });
   }
@@ -70,10 +72,11 @@ export default class EmpleadosPageComponent {
   }
 
   loadEmpleados() {
-    this.loader.show();
+    this.loading.set(true);
+    // local loading state handled by loading signal
     this.nominaService
       .getEmpleados({
-        limit: 10,
+        limit: this.paginationService.currentLimit(),
         offset: this.paginationService.currentPage(),
         ...this.filters(),
       })
@@ -84,8 +87,8 @@ export default class EmpleadosPageComponent {
           this.pageSize.set(res.pages);
         },
         error: (err) =>
-          this.notification.error(err.message, 'Error al cargar empleados'),
-        complete: () => this.loader.hide(),
+          { this.loading.set(false); this.notification.error(err.message, 'Error al cargar empleados'); },
+        complete: () => this.loading.set(false),
       });
   }
 

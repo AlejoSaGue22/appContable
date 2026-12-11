@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HeaderInput, HeaderTitlePageComponent } from "@dashboard/components/header-title-page/header-title-page.component";
 import { CardsTotales, NumCardsTotalesComponent } from "@shared/components/num-cards-totales/num-cards-totales.component";
 import { ComprobantesVentasService } from '../services/comprobantes-ventas.service';
@@ -13,7 +14,7 @@ import { NotificationService } from '@shared/services/notification.service';
 import { ResponseResult } from '@shared/interfaces/services.interfaces';
 import { ModalComponent } from "@shared/components/modal/modal.component";
 import { LoaderService } from '@utils/services/loader.service';
-import { InvoiceFilters } from '@dashboard/interfaces/documento-venta-interface';
+import { GetFacturaRequest, InvoiceFilters } from '@dashboard/interfaces/documento-venta-interface';
 import { avisarAdvertenciasInventario } from '@dashboard/services/inventario.service';
 
 @Component({
@@ -27,6 +28,8 @@ export class ComprobanteVentasComponent {
         title: 'Gestión de Documentos de venta',
         slog: 'Administra la información de tus facturas'
     }
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
     notificacionService = inject(NotificationService);
     comprobantesVentasService = inject(ComprobantesVentasService);
     paginationService = inject(PaginationService);
@@ -38,12 +41,14 @@ export class ComprobanteVentasComponent {
     totalComprobantes = signal<number>(0);
     cardsTotales = signal<CardsTotales[]>([]);
     filters = signal<InvoiceFilters>({});
+    invoices = signal<GetFacturaRequest[]>([]);
+    hasLoaded = signal<boolean>(false);
 
 
     comprobanteVentasResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
+            limit: this.paginationService.currentLimit(),
             filters: this.filters()
         }),
         loader: ({ request }) => this.comprobantesVentasService.getComprobanteVentas({
@@ -53,6 +58,8 @@ export class ComprobanteVentasComponent {
         })
             .pipe(
                 tap((el) => {
+                    this.invoices.set(el.data ?? []);
+                    this.hasLoaded.set(true);
                     this.totalComprobantes.set(el.meta?.total ?? 0);
                     this.paginationService.totalItems.set(el.meta?.total ?? 0);
                     this.paginationService.pageSize.set(el.meta?.totalPages ?? 0);
@@ -67,6 +74,11 @@ export class ComprobanteVentasComponent {
     onFilterChange(filters: InvoiceFilters): void {
         console.log(filters);
         this.filters.set(filters);
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { page: 1 },
+            queryParamsHandling: 'merge',
+        });
     }
 
     // getStatusLabel(status: InvoiceStatus): string {

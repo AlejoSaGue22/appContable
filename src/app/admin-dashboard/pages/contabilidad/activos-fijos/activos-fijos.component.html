@@ -1,4 +1,4 @@
-﻿@if (!loading()) {
+@if (true) {
 <div class="space-y-6 animate-fade-in">
   <header-title-page [titleHead]="headTitle">
     <div actions class="flex gap-2">
@@ -32,6 +32,12 @@
     </div>
   </header-title-page>
 
+  @if (!hasLoaded() && loading()) {
+  <div class="flex flex-col justify-center items-center h-80 space-y-4">
+    <app-loader />
+    <p class="text-sm font-medium text-gray-400 animate-pulse">Cargando activos fijos...</p>
+  </div>
+  }
   <!-- Filter Bar -->
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
     <div class="flex flex-wrap gap-3 items-center">
@@ -78,12 +84,12 @@
   <div
     class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative transition-all duration-500">
     @if (loading()) {
-    <div class="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    <div class="w-full h-1 bg-blue-100 overflow-hidden">
+      <div class="h-full bg-blue-500 animate-pulse w-3/4"></div>
     </div>
     }
 
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto transition-opacity duration-200" [class.opacity-50]="loading()" [class.pointer-events-none]="loading()">
       <table class="ledger-table">
         <thead>
           <tr>
@@ -179,13 +185,13 @@
 
     <!-- Paginacion -->
     <div class="p-4 border-t border-gray-100 bg-gray-50/50">
-      <app-pagination [length]="filteredActivos().length" />
+      <app-pagination [length]="filteredActivos().length" [showPageSize]="true" />
     </div>
   </div>
 </div>
 }
 
-@if (loading()) {
+@if (false) {
 <div class="flex flex-col justify-center items-center h-80 space-y-4">
   <app-loader />
   <p class="text-sm font-medium text-gray-400 animate-pulse">Cargando activos fijos...</p>

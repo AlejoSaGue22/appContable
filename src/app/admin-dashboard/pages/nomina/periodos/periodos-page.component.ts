@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NominaService } from '../services/nomina.service';
@@ -31,6 +31,7 @@ export default class PeriodosPageComponent {
   private router = inject(Router);
 
   periodos = signal<PeriodoNomina[]>([]);
+  loading = signal<boolean>(false);
   periodoGestionar = signal<PeriodoNomina | null>(null);
 
   currentFilters = signal<any>({});
@@ -48,7 +49,12 @@ export default class PeriodosPageComponent {
   };
 
   constructor() {
-    this.loadPeriodos();
+    effect(() => {
+      this.paginationService.currentPage();
+      this.paginationService.currentLimit();
+      this.currentFilters();
+      this.loadPeriodos();
+    });
   }
 
   /** Abre el modal de confirmación con la config dada y guarda el callback a ejecutar si confirma */
@@ -69,10 +75,11 @@ export default class PeriodosPageComponent {
   }
 
   loadPeriodos() {
-    this.loader.show();
+    this.loading.set(true);
+    // local loading state handled by loading signal
 
     // Merge standard pagination limit with current filters
-    const params = { limit: 1000, ...this.currentFilters() };
+    const params = { limit: this.paginationService.currentLimit(), offset: this.paginationService.currentPage(), ...this.currentFilters() };
 
     this.nominaService.getPeriodos(params).subscribe({
       next: (res) => {
@@ -80,14 +87,13 @@ export default class PeriodosPageComponent {
         this.paginationService.totalItems.set(res.count);
         this.paginationService.pageSize.set(res.pages);
       },
-      error: (err) => this.notification.error(err, 'Error al cargar períodos'),
-      complete: () => this.loader.hide(),
+      error: (err) => { this.loading.set(false); this.notification.error(err, 'Error al cargar períodos'); },
+      complete: () => this.loading.set(false),
     });
   }
 
   onFiltersChanged(filters: any) {
     this.currentFilters.set(filters);
-    this.loadPeriodos();
   }
 
   onPeriodoSaved() {
@@ -183,6 +189,7 @@ export default class PeriodosPageComponent {
 
   descargarXml(periodo: PeriodoNomina) {
     this.loader.show();
+    // local loading state handled by loading signal
     this.nominaService.descargarXmlDian(periodo.id).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);

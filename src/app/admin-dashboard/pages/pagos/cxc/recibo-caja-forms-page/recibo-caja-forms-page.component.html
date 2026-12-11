@@ -20,7 +20,7 @@
       <!-- Cabecera / Info del Recibo -->
       <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-4">
         <h3 class="text-lg font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24"
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
@@ -31,7 +31,7 @@
         <!-- Toggle Modo de Cobro -->
         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
           <button type="button" (click)="cambiarModo('factura')" [class.bg-white]="modoCobro() === 'factura'"
-            [class.text-green-700]="modoCobro() === 'factura'" [class.shadow-sm]="modoCobro() === 'factura'"
+            [class.text-blue-700]="modoCobro() === 'factura'" [class.shadow-sm]="modoCobro() === 'factura'"
             [class.bg-transparent]="modoCobro() !== 'factura'" [class.text-slate-500]="modoCobro() !== 'factura'"
             class="py-2.5 text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center justify-center gap-1.5 border-0 focus:outline-none">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -42,7 +42,7 @@
             Pago a Factura
           </button>
           <button type="button" (click)="cambiarModo('otros')" [class.bg-white]="modoCobro() === 'otros'"
-            [class.text-green-700]="modoCobro() === 'otros'" [class.shadow-sm]="modoCobro() === 'otros'"
+            [class.text-blue-700]="modoCobro() === 'otros'" [class.shadow-sm]="modoCobro() === 'otros'"
             [class.bg-transparent]="modoCobro() !== 'otros'" [class.text-slate-500]="modoCobro() !== 'otros'"
             class="py-2.5 text-sm font-bold rounded-lg cursor-pointer transition-all flex items-center justify-center gap-1.5 border-0 focus:outline-none">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -57,7 +57,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Cliente -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Cliente</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Cliente</label>
             <div class="relative">
               <app-list-group-dropdown title="" [dataList]="clientes()"
                 [labelKey]="['nombreDisplay', 'numeroDocumento']" [valueInput]="clienteSearch()" [searchable]="false"
@@ -71,16 +71,16 @@
 
           <!-- Fecha -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Fecha</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Fecha</label>
             <input type="date" formControlName="fecha"
-              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm transition-all" />
+              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm transition-all" />
           </div>
 
           <!-- Medio de Pago -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Medio de Pago</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Medio de Pago</label>
             <select formControlName="metodoPagoId"
-              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm cursor-pointer transition-all">
+              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm cursor-pointer transition-all">
               <option value="">-- Seleccione Método de Pago --</option>
               @for (method of catalogsStore.paymentMethods(); track method.id) {
               <option [value]="method.id">{{ method.nombre }}</option>
@@ -93,12 +93,12 @@
 
           <!-- Cuenta Bancaria -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Cuenta Bancaria</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Cuenta Bancaria</label>
             <select formControlName="cuentaBancariaId"
-              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm cursor-pointer transition-all">
+              class="text-sm bg-white border border-slate-200 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm cursor-pointer transition-all">
               <option value="">-- Seleccione Cuenta --</option>
               @for (cb of cuentasBancarias(); track cb.id) {
-              <option [value]="cb.id">{{ cb.nombre }} ({{ cb.numeroCuenta }})</option>
+              <option [value]="cb.id">{{ cb.nombre }}</option>
               }
             </select>
             @if (form.get('cuentaBancariaId')?.touched && form.get('cuentaBancariaId')?.errors?.['required']) {
@@ -113,7 +113,7 @@
       <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-4">
         <div class="flex justify-between items-center border-b pb-2">
           <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24"
               stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -127,7 +127,7 @@
 
         @if (facturasLoading()) {
         <div class="flex justify-center items-center py-8">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
         </div>
         } @else if (facturasPendientes().length === 0) {
         <div class="text-center py-8 text-slate-400">
@@ -138,11 +138,11 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200">
-                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-12">#</th>
-                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500">Factura</th>
-                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Total</th>
-                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-right">Saldo</th>
-                <th class="py-3 px-4 font-bold text-xs uppercase text-slate-500 text-center w-36">Monto Abono</th>
+                <th class="py-3 px-4 font-bold text-xs  text-slate-500 text-center w-12">#</th>
+                <th class="py-3 px-4 font-bold text-xs  text-slate-500">Factura</th>
+                <th class="py-3 px-4 font-bold text-xs  text-slate-500 text-right">Total</th>
+                <th class="py-3 px-4 font-bold text-xs  text-slate-500 text-right">Saldo</th>
+                <th class="py-3 px-4 font-bold text-xs  text-slate-500 text-center w-36">Monto Abono</th>
               </tr>
             </thead>
             <tbody formArrayName="detalles">
@@ -150,7 +150,7 @@
               <tr [formGroupName]="i" class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
                 <td class="py-3 px-4 text-center">
                   <input type="checkbox" formControlName="seleccionada" (change)="toggleFacturaSeleccion(i)"
-                    class="h-4.5 w-4.5 rounded border-slate-300 text-green-600 focus:ring-green-500 cursor-pointer" />
+                    class="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
                 </td>
                 <td class="py-3 px-4 font-mono font-semibold text-slate-800">
                   {{ ctrl.get('comprobante')?.value }}
@@ -166,7 +166,7 @@
                     <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
                     <input type="number" formControlName="monto"
                       [attr.disabled]="!ctrl.get('seleccionada')?.value ? true : null"
-                      class="w-full pl-6 pr-2 py-1.5 text-right font-mono font-semibold text-sm bg-white border border-slate-200 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500/50 disabled:bg-slate-50 disabled:text-slate-400" />
+                      class="w-full pl-6 pr-2 py-1.5 text-right font-mono font-semibold text-sm bg-white border border-slate-200 rounded-lg shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500/50 disabled:bg-slate-50 disabled:text-slate-400" />
                   </div>
                 </td>
               </tr>
@@ -183,7 +183,7 @@
       <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-4">
         <div class="flex justify-between items-center border-b pb-2">
           <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24"
               stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
@@ -191,7 +191,7 @@
             Líneas del Movimiento
           </h3>
           <button type="button" (click)="agregarConceptoLinea()"
-            class="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl transition-all cursor-pointer">
+            class="flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl transition-all cursor-pointer">
             + Agregar Línea
           </button>
         </div>
@@ -226,7 +226,7 @@
               <div class="flex flex-col md:col-span-2">
                 <label class="text-xs font-bold text-slate-500 mb-1">Concepto / Descripción</label>
                 <input type="text" formControlName="concepto" placeholder="Ej: Cobro de asesoría técnica..."
-                  class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm transition-all" />
+                  class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm transition-all" />
               </div>
             </div>
 
@@ -235,7 +235,7 @@
               <div class="flex flex-col">
                 <label class="text-xs font-bold text-slate-500 mb-1">Cantidad</label>
                 <input type="number" formControlName="cantidad"
-                  class="text-sm bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm transition-all" />
+                  class="text-sm bg-white border border-slate-200 rounded-xl py-1.5 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm transition-all" />
               </div>
 
               <!-- Valor Unitario -->
@@ -244,7 +244,7 @@
                 <div class="relative">
                   <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
                   <input type="text" inputmode="numeric" formControlName="valorUnitario" appCurrencyFormat
-                    class="w-full pl-6 pr-2 py-1.5 text-right text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 transition-all" />
+                    class="w-full pl-6 pr-2 py-1.5 text-right text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 transition-all" />
                 </div>
               </div>
 
@@ -252,7 +252,7 @@
               <div class="flex flex-col">
                 <label class="text-xs font-bold text-slate-500 mb-1">Impuesto (IVA)</label>
                 <select formControlName="impuestoId" (change)="onImpuestoCambio(i)"
-                  class="text-sm bg-white border border-slate-200 rounded-xl py-1.5 px-2 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm cursor-pointer transition-all">
+                  class="text-sm bg-white border border-slate-200 rounded-xl py-1.5 px-2 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm cursor-pointer transition-all">
                   <option value="">Exento / Sin Impuesto</option>
                   @for (imp of impuestos(); track imp.id) {
                   <option [value]="imp.id">{{ imp.nombre }} ({{ imp.tarifa }}%)</option>
@@ -278,7 +278,7 @@
     <div class="lg:col-span-1 space-y-6">
       <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 space-y-6 sticky top-6">
         <h3 class="text-lg font-semibold text-slate-800 border-b pb-2 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24"
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24"
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
@@ -287,9 +287,9 @@
         </h3>
 
         <!-- Total Box -->
-        <div class="bg-green-50/50 rounded-2xl border border-green-100 p-5 text-center space-y-1">
-          <span class="text-xs font-bold text-green-700 uppercase">Total Recibido</span>
-          <h2 class="text-3xl font-black text-green-800 tabular-nums">
+        <div class="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 text-center space-y-1">
+          <span class="text-xs font-bold text-blue-700 uppercase">Total Recibido</span>
+          <h2 class="text-3xl font-black text-blue-800 tabular-nums">
             {{ totalGeneral | currency: "" : "symbol-narrow" : "1.0-0" }}
           </h2>
         </div>
@@ -297,23 +297,23 @@
         <div class="space-y-4">
           <!-- Referencia -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Referencia / N° Transacción</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Referencia / N° Transacción</label>
             <input type="text" formControlName="referencia" placeholder="Ej: Transacción N° 981273"
-              class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm transition-all" />
+              class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm transition-all" />
           </div>
 
           <!-- Notas -->
           <div class="flex flex-col">
-            <label class="text-xs font-bold text-slate-500 uppercase mb-1">Notas / Observaciones</label>
+            <label class="text-xs font-bold text-slate-500  mb-1">Notas / Observaciones</label>
             <textarea formControlName="notas" rows="3" placeholder="Observación del recaudo..."
-              class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-green-500/5 focus:border-green-500/50 shadow-sm transition-all resize-none"></textarea>
+              class="text-sm bg-white border border-slate-200 rounded-xl py-2 px-3 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 shadow-sm transition-all resize-none"></textarea>
           </div>
         </div>
 
         <!-- Botones de Acción -->
         <div class="space-y-2 pt-2">
           <button type="submit" [disabled]="submitting() || totalGeneral === 0"
-            class="w-full flex items-center justify-center gap-2 px-6 py-3 font-black text-sm bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-lg hover:shadow-xl shadow-green-600/20 hover:shadow-green-600/30 active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none">
+            class="w-full flex items-center justify-center gap-2 px-6 py-3 font-black text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl shadow-blue-600/20 hover:shadow-blue-600/30 active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none">
             @if (submitting()) {
             <div class="animate-spin rounded-full h-4.5 w-4.5 border-b-2 border-white"></div>
             Guardando...

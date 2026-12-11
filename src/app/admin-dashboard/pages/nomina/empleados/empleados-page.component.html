@@ -21,6 +21,7 @@
 
   <app-empleado-table
     [empleados]="empleados()"
+    [loading]="loading()"
     [cargos]="cargos()"
     [activeFilters]="filters()"
     (filterChange)="onFilterChange($event)"

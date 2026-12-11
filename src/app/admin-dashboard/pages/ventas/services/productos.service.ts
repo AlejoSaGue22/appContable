@@ -34,14 +34,15 @@ export class ProductosService {
 
     getProductos(options: Options): Observable<ArticulosResponse> {
 
-        const { limit = 10, offset = 0, venta_compra = '', search = '' } = options;
+        const { limit = 10, offset = 0, venta_compra = '', search = '', soloActivos } = options;
 
         return this.http.get<ArticulosResponse>(`${baseUrl}/articulos`, {
             params: {
                 limit,
                 offset,
                 venta_compra,
-                search
+                search,
+                ...(soloActivos !== undefined ? { isActive: soloActivos ? 'true' : 'false' } : {})
             }
         }).pipe(
             delay(800)
@@ -96,6 +97,10 @@ export class ProductosService {
             map((client): ResponseResult => ({ success: true, data: client })),
             catchError((error: any): Observable<ResponseResult> => of({ success: false, error, message: error.error.message }))
         );
+    }
+
+    toggleStatus(id: string): Observable<ArticulosInterface> {
+        return this.http.patch<ArticulosInterface>(`${baseUrl}/articulos/${id}/toggle-status`, {});
     }
 
 }

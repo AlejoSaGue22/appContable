@@ -35,6 +35,8 @@ export class NotasAjusteSoporteComponent {
     loaderService = inject(LoaderService);
 
     filters = signal<NotaSoporteFilters>({});
+    notas = signal<any[]>([]);
+    hasLoaded = signal(false);
     totalItems = signal(0);
     totalPages = signal(1);
 
@@ -48,7 +50,7 @@ export class NotasAjusteSoporteComponent {
     notasResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
-            limit: 10,
+            limit: this.paginationService.currentLimit(),
             filters: this.filters()
         }),
         loader: ({ request }) => this.notasService.getNotasAjuste({
@@ -57,6 +59,8 @@ export class NotasAjusteSoporteComponent {
             ...request.filters
         }).pipe(
             tap((res) => {
+                this.notas.set(res.data ?? []);
+                this.hasLoaded.set(true);
                 const size = res.meta?.totalPages ? res.meta.totalPages : 1;
                 this.paginationService.totalItems.set(res.meta?.total ?? 0);
                 this.paginationService.pageSize.set(size);

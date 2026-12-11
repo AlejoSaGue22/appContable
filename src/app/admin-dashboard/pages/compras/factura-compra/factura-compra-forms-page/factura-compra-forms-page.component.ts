@@ -222,6 +222,7 @@ export class FacturaCompraFormsPageComponent implements OnInit {
                             this.productoServicios.getProductos({
                                 limit: 10,
                                 offset: 0,
+                                soloActivos: true,
                                 venta_compra: 'compra',
                                 search: search || undefined,
                             }).pipe(
@@ -330,7 +331,7 @@ export class FacturaCompraFormsPageComponent implements OnInit {
         this.loaderService.show();
         forkJoin({
             proveedores: this.proveedoresServicios.getProveedores({ limit: 10, offset: 0 }),
-            productos: this.productoServicios.getProductos({ limit: 10, offset: 0, venta_compra: 'compra' }),
+            productos: this.productoServicios.getProductos({ limit: 10, offset: 0, soloActivos: true, venta_compra: 'compra' }),
             cuentas: this.cuentasService.getCuentasContables(),
             activosFijos: this.activosFijosService.getActivosFijos()
         }).subscribe({

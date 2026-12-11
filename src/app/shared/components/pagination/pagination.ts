@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, OnDestroy } from '@angular/core';
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { PaginationService } from './pagination.service';
 
 export interface PaginationItem {
@@ -16,7 +16,12 @@ export interface PaginationItem {
 export class PaginationComponent implements OnDestroy {
 
     paginationService = inject(PaginationService);
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
     length = input.required<number>();
+    showPageSize = input(false);
+    readonly pageSizeOptions = [10, 25, 50, 100];
+    selectedPageSize = linkedSignal(this.paginationService.currentLimit);
 
     pages = computed(() => {
         return Math.max(1, this.paginationService.pageSize() || 1);
@@ -76,5 +81,14 @@ export class PaginationComponent implements OnDestroy {
         this.paginationService.pageSize.set(1);
     }
 
-}
+    onPageSizeChange(event: Event): void {
+        const limit = Number((event.target as HTMLSelectElement).value);
+        this.selectedPageSize.set(limit);
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { page: 1, limit },
+            queryParamsHandling: 'merge',
+        });
+    }
 
+}

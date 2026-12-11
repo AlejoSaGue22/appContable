@@ -95,6 +95,18 @@
                                 </svg>
                             </a>
 
+                            <button (click)="onToggleStatus(art.id)"
+                                [class.text-emerald-600]="art.isActive === false"
+                                [class.text-amber-600]="art.isActive !== false"
+                                class="hover:opacity-70 cursor-pointer"
+                                [title]="art.isActive !== false ? 'Inactivar artículo' : 'Activar artículo'">
+                                @if (art.isActive !== false) {
+                                <span class="text-lg leading-none">⏸</span>
+                                } @else {
+                                <span class="text-lg leading-none">▶</span>
+                                }
+                            </button>
+
                             <button (click)="onDeleteProducto(art.id)"
                                 class="text-red-600 hover:text-red-900 cursor-pointer" title="Eliminar">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
