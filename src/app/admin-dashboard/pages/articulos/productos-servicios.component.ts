@@ -48,19 +48,22 @@ export class ProductosServiciosComponent {
             ? this.route.snapshot.queryParams['estadoArticulo']
             : 'TODOS'
     );
+    categoriaArticuloId = signal<string>(this.route.snapshot.queryParams['categoriaArticuloId'] || '');
 
     productorxResource = rxResource({
         request: () => ({
             page: this.paginationService.currentPage(),
             limit: this.paginationService.currentLimit(),
             search: this.appliedSearchTerm(),
-            soloActivos: this.estadoArticulo() === 'ACTIVO'
+            soloActivos: this.estadoArticulo() === 'ACTIVO' ? true : undefined,
+            categoriaArticuloId: this.categoriaArticuloId() || undefined
         }),
         loader: ({ request }) => {
             return this.productoServicio.getProductos({
                 offset: (request.page - 1) * request.limit,
                 limit: request.limit,
-                search: request.search
+                search: request.search,
+                soloActivos: request.soloActivos
             }).pipe(
                 tap((p) => {
                     this.articulos.set(p.articulos ?? []);
@@ -86,7 +89,13 @@ export class ProductosServiciosComponent {
     executeSearch() {
         const term = this.searchTerm();
         this.appliedSearchTerm.set(term);
-        this.router.navigate([], { queryParams: { search: term, page: 1, limit: this.paginationService.currentLimit() }, queryParamsHandling: 'merge' });
+        this.router.navigate([], { queryParams: { search: term || null, page: 1, limit: this.paginationService.currentLimit() }, queryParamsHandling: 'merge' });
+    }
+
+    clearSearch() {
+        this.searchTerm.set('');
+        this.appliedSearchTerm.set('');
+        this.router.navigate([], { queryParams: { search: null, page: 1, limit: this.paginationService.currentLimit() }, queryParamsHandling: 'merge' });
     }
 
     setEstadoArticulo(value: string): void {
@@ -94,6 +103,14 @@ export class ProductosServiciosComponent {
         this.estadoArticulo.set(estado);
         this.router.navigate([], {
             queryParams: { page: 1, estadoArticulo: estado === 'TODOS' ? null : estado },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    setCategoriaArticulo(value: string): void {
+        this.categoriaArticuloId.set(value);
+        this.router.navigate([], {
+            queryParams: { page: 1, categoriaArticuloId: value || null },
             queryParamsHandling: 'merge',
         });
     }

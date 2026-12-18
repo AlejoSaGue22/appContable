@@ -95,17 +95,25 @@
                                 </svg>
                             </a>
 
-                            <button (click)="onToggleStatus(art.id)"
-                                [class.text-emerald-600]="art.isActive === false"
-                                [class.text-amber-600]="art.isActive !== false"
-                                class="hover:opacity-70 cursor-pointer"
-                                [title]="art.isActive !== false ? 'Inactivar artículo' : 'Activar artículo'">
-                                @if (art.isActive !== false) {
-                                <span class="text-lg leading-none">⏸</span>
-                                } @else {
-                                <span class="text-lg leading-none">▶</span>
-                                }
+                            @if (art.isActive !== false) {
+                            <button type="button" (click)="onToggleStatus(art.id)"
+                                class="inline-flex items-center text-orange-500 hover:text-orange-700 cursor-pointer"
+                                title="Inactivar artículo">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                </svg>
                             </button>
+                            } @else {
+                            <button type="button" (click)="onToggleStatus(art.id)"
+                                class="inline-flex items-center text-emerald-600 hover:text-emerald-800 cursor-pointer"
+                                title="Activar artículo">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </button>
+                            }
 
                             <button (click)="onDeleteProducto(art.id)"
                                 class="text-red-600 hover:text-red-900 cursor-pointer" title="Eliminar">

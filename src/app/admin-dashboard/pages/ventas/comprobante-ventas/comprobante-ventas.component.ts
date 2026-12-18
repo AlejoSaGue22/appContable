@@ -14,7 +14,7 @@ import { NotificationService } from '@shared/services/notification.service';
 import { ResponseResult } from '@shared/interfaces/services.interfaces';
 import { ModalComponent } from "@shared/components/modal/modal.component";
 import { LoaderService } from '@utils/services/loader.service';
-import { GetFacturaRequest, InvoiceFilters } from '@dashboard/interfaces/documento-venta-interface';
+import { FinanciadoraVenta, GetFacturaRequest, InvoiceFilters } from '@dashboard/interfaces/documento-venta-interface';
 import { avisarAdvertenciasInventario } from '@dashboard/services/inventario.service';
 
 @Component({
@@ -43,6 +43,13 @@ export class ComprobanteVentasComponent {
     filters = signal<InvoiceFilters>({});
     invoices = signal<GetFacturaRequest[]>([]);
     hasLoaded = signal<boolean>(false);
+    financiadoras = signal<FinanciadoraVenta[]>([]);
+
+    constructor() {
+        this.comprobantesVentasService.getFinanciadoras().subscribe({
+            next: (response) => this.financiadoras.set(response.data ?? []),
+        });
+    }
 
 
     comprobanteVentasResource = rxResource({

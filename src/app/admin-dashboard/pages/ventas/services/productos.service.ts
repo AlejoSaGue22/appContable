@@ -34,7 +34,7 @@ export class ProductosService {
 
     getProductos(options: Options): Observable<ArticulosResponse> {
 
-        const { limit = 10, offset = 0, venta_compra = '', search = '', soloActivos } = options;
+        const { limit = 10, offset = 0, venta_compra = '', search = '', soloActivos, categoriaArticuloId } = options;
 
         return this.http.get<ArticulosResponse>(`${baseUrl}/articulos`, {
             params: {
@@ -42,7 +42,8 @@ export class ProductosService {
                 offset,
                 venta_compra,
                 search,
-                ...(soloActivos !== undefined ? { isActive: soloActivos ? 'true' : 'false' } : {})
+                ...(soloActivos !== undefined ? { isActive: soloActivos ? 'true' : 'false' } : {}),
+                ...(categoriaArticuloId ? { categoriaArticuloId } : {})
             }
         }).pipe(
             delay(800)

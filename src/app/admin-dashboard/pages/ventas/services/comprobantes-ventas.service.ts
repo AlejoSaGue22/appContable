@@ -15,7 +15,7 @@ export class ComprobantesVentasService {
   private http = inject(HttpClient);
 
   getComprobanteVentas(options: Options & InvoiceFilters): Observable<ComprobanteVentaResponse> {
-    const { limit = 10, page = 1, status, noStatus, type, clientName, startDate, endDate, tipoFactura, numeroFactura, dianStatus, search } = options;
+    const { limit = 10, page = 1, status, noStatus, type, clientName, formaPago, financiadoraId, startDate, endDate, tipoFactura, numeroFactura, search } = options;
 
     const params: any = { limit, page };
 
@@ -23,11 +23,12 @@ export class ComprobantesVentasService {
     if (noStatus) params.noStatus = noStatus;
     if (type) params.type = type;
     if (clientName) params.clientName = clientName;
+    if (formaPago) params.formaPago = formaPago;
+    if (financiadoraId) params.financiadoraId = financiadoraId;
     if (startDate) params.startDate = startDate;
     if (endDate) params.endDate = endDate;
     if (tipoFactura) params.tipoFactura = tipoFactura;
     if (numeroFactura) params.numeroFactura = numeroFactura;
-    if (dianStatus) params.dianStatus = dianStatus;
     if (search?.trim()) params.search = search.trim();
 
     return this.http.get<ComprobanteVentaResponse>(`${baseUrl}/facturas-ventas`, {

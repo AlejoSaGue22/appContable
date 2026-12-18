@@ -63,7 +63,7 @@
                                     class="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border rounded
                                     pl-3 pr-8 py-2 transition duration-300 ease hover:border-slate-400 shadow-sm cursor-pointer" formControlName="categoria">
                                     <option value="">Selecciona una categoría</option>
-                                    @for (categoria of categorias; track $index) {
+                                    @for (categoria of categorias(); track categoria.id) {
                                     <option [value]="categoria.id.toString()">{{categoria.nombre}}</option>
                                     }
                                 </select>
@@ -129,7 +129,8 @@
                                 <span class="text-[10px] text-slate-500">Servicios no afectan inventario</span>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" formControlName="isInventariable" class="sr-only peer">
+                                <input type="checkbox" formControlName="isInventariable"
+                                    [disabled]="categoriaEsServicio()" class="sr-only peer">
                                 <div
                                     class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600">
                                 </div>

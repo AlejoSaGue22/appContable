@@ -10,7 +10,7 @@
 
   @if (hasLoaded() && comprobanteVentasResource.hasValue()) {
   <app-table-invoices [invoiceData]="invoices()" [loading]="comprobanteVentasResource.isLoading()"
-    [activeFilters]="filters()" (filterChange)="onFilterChange($event)" (emitir)="onEmitir($event)"
+    [activeFilters]="filters()" [financiadoras]="financiadoras()" (filterChange)="onFilterChange($event)" (emitir)="onEmitir($event)"
     (emitirEstandar)="onEmitirEstandar($event)" (anular)="openModalItem($event, 'anular')"
     (delete)="openModalItem($event, 'delete')" (downloadPDF)="onDownloadPDF($event)"
     (downloadXML)="onDownloadXML($event)" (retry)="onRetry($event)" />

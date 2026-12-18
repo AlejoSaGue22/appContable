@@ -8,6 +8,7 @@ export interface Options {
   search?: string;
   estadoCliente?: 'ACTIVO' | 'INACTIVO';
   soloActivos?: boolean;
+  categoriaArticuloId?: string;
 }
 
 export type ResponseResult = { success: true, data?: any, message?: string } | { success: false, error: ErrorAuthResponse, message: string[] };

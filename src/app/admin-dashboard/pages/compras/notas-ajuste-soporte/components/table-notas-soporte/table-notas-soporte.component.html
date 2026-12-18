@@ -1,105 +1,146 @@
-<div class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <!-- Buscador Principal -->
-        <div class="relative w-full sm:max-w-md flex-1">
-            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3">
-                <svg class="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
-                </svg>
-            </div>
+<section class="mb-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5"
+    aria-label="Buscar y filtrar notas de ajuste a documentos soporte">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Buscador principal -->
+        <div class="relative min-w-0 flex-1">
+            @if (loading()) {
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center">
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600"></span>
+            </span>
+            } @else {
+            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke-width="1.8" />
+                <path d="m16 16 4 4" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            }
             <input type="text" id="proveedorNombreSearch" placeholder="Buscar por proveedor..."
-                [(ngModel)]="proveedorNombre" (keyup.enter)="applyFilters()"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 ps-10 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" />
+                [ngModel]="proveedorNombre()" (ngModelChange)="proveedorNombre.set($event)" (keyup.enter)="applyFilters()"
+                class="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10" />
+            @if (proveedorNombre()) {
+            <button type="button" (click)="proveedorNombre.set(''); applyFilters()"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-600 cursor-pointer"
+                title="Limpiar proveedor" aria-label="Limpiar proveedor">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            }
         </div>
 
-        <!-- Botones Principales -->
-        <div class="flex w-full sm:w-auto items-center gap-2">
-            <button (click)="toggleFilters()"
-                class="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 cursor-pointer text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-                <svg class="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                        d="M5.05 3C3.291 3 2.352 5.024 3.51 6.182l5.42 5.421a1.002 1.002 0 0 1 .253.535l1.09 5.45a1 1 0 0 0 1.954-.035l1.045-5.228a1.002 1.002 0 0 1 .28-.564l5.441-5.442C20.15 5.16 19.21 3 17.5 3H5.05Z" />
+        <!-- Acciones de filtrado -->
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" (click)="toggleFilters()"
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-all cursor-pointer"
+                [class.border-blue-200]="showFilters()" [class.bg-blue-50]="showFilters()"
+                [class.text-blue-700]="showFilters()" [class.border-slate-200]="!showFilters()"
+                [class.bg-white]="!showFilters()" [class.text-slate-600]="!showFilters()"
+                [class.hover:bg-slate-50]="!showFilters()">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
-                Filtros
+                <span>{{ showFilters() ? 'Ocultar filtros' : 'Filtros avanzados' }}</span>
                 @if (activeFiltersCount() > 0) {
                 <span
-                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                    class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[10px] font-bold text-white">
                     {{ activeFiltersCount() }}
                 </span>
                 }
             </button>
 
-            <button (click)="applyFilters()"
-                class="rounded-lg bg-blue-700 px-4 py-2 text-sm cursor-pointer font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+            <button type="button" (click)="applyFilters()" [disabled]="loading()"
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 disabled:opacity-50 cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass"></i>
                 Buscar
             </button>
 
             @if (activeFiltersCount() > 0) {
-            <button (click)="clearFilters()" title="Limpiar todos los filtros"
-                class="rounded-lg p-2 text-gray-500 cursor-pointer hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
-                <svg class="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                    viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M6 18L18 6M6 6l12 12" />
-                </svg>
+            <button type="button" (click)="clearFilters()" [disabled]="loading()"
+                class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-4 focus:ring-slate-300/30 disabled:opacity-50 cursor-pointer">
+                <i class="fa-solid fa-eraser text-[11px]"></i>
+                Limpiar
             </button>
             }
         </div>
     </div>
 
-    <!-- Filtros Extendidos -->
+    <!-- Filtros avanzados -->
     @if (showFilters()) {
-    <div class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-700">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <!-- Filtro Tipo -->
-            <div>
-                <label for="tipo" class="mb-2 block text-xs font-medium text-gray-900 dark:text-gray-300">Tipo de
-                    Nota</label>
-                <select id="tipo" [(ngModel)]="tipo"
-                    class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+    <div class="mt-4 border-t border-slate-100 pt-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="space-y-1.5">
+                <label for="tipo" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tipo de nota</label>
+                <select id="tipo" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)"
+                    class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 cursor-pointer">
                     @for (t of tipos; track t.value) {
                     <option [value]="t.value">{{ t.label }}</option>
                     }
                 </select>
             </div>
 
-            <!-- Filtro Estado -->
-            <div>
-                <label for="estado"
-                    class="mb-2 block text-xs font-medium text-gray-900 dark:text-gray-300">Estado</label>
-                <select id="estado" [(ngModel)]="estado"
-                    class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+            <div class="space-y-1.5">
+                <label for="estado" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Estado</label>
+                <select id="estado" [ngModel]="estado()" (ngModelChange)="estado.set($event)"
+                    class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 cursor-pointer">
                     @for (e of estados; track e.value) {
                     <option [value]="e.value">{{ e.label }}</option>
                     }
                 </select>
             </div>
 
-            <!-- Filtro Documento -->
-            <div>
-                <label for="documentoNumero" class="mb-2 block text-xs font-medium text-gray-900 dark:text-gray-300">Nº
-                    Documento Original</label>
-                <input type="text" id="documentoNumero" placeholder="Ej: DS-000001" [(ngModel)]="documentoNumero"
-                    class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            <div class="space-y-1.5">
+                <label for="documentoNumero" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nº Documento original</label>
+                <input type="text" id="documentoNumero" placeholder="Ej: DS-000001"
+                    [ngModel]="documentoNumero()" (ngModelChange)="documentoNumero.set($event)" (keyup.enter)="applyFilters()"
+                    class="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10" />
             </div>
         </div>
 
-        <div class="mt-4 flex justify-end gap-2">
-            <button (click)="clearFilters()"
-                class="rounded-lg cursor-pointer border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100">
-                Limpiar
+        <div class="mt-4 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3.5">
+            <button type="button" (click)="clearFilters()" [disabled]="loading()"
+                class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 cursor-pointer">
+                Limpiar filtros
             </button>
-            <button (click)="applyFilters()"
-                class="rounded-lg cursor-pointer bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
-                Aplicar
+            <button type="button" (click)="applyFilters()" [disabled]="loading()"
+                class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 cursor-pointer">
+                Aplicar filtros
             </button>
         </div>
     </div>
     }
-</div>
+
+    <!-- Chips de filtros activos -->
+    @if (activeFiltersCount() > 0) {
+    <div class="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+        <span class="mr-1 text-[11px] font-medium text-slate-400">Filtros activos:</span>
+        @if (proveedorNombre()) {
+        <span class="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+            Proveedor: “{{ proveedorNombre() }}”
+            <button type="button" (click)="proveedorNombre.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-blue-100 cursor-pointer" aria-label="Quitar proveedor">×</button>
+        </span>
+        }
+        @if (tipo()) {
+        <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+            Tipo: {{ tipo() }}
+            <button type="button" (click)="tipo.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar tipo">×</button>
+        </span>
+        }
+        @if (estado()) {
+        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+            Estado: {{ estado() }}
+            <button type="button" (click)="estado.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-emerald-100 cursor-pointer" aria-label="Quitar estado">×</button>
+        </span>
+        }
+        @if (documentoNumero()) {
+        <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+            Documento: {{ documentoNumero() }}
+            <button type="button" (click)="documentoNumero.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar documento">×</button>
+        </span>
+        }
+    </div>
+    }
+</section>
 
 <div
     class="relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">

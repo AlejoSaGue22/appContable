@@ -11,8 +11,8 @@
           <span class="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600"></span>
         </span>
         } @else {
-        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-          fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none"
+          stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="7" stroke-width="1.8" />
           <path d="m16 16 4 4" stroke-width="1.8" stroke-linecap="round" />
         </svg>
@@ -107,11 +107,24 @@
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Estado DIAN</label>
-          <select [ngModel]="dianStatus()" (ngModelChange)="dianStatus.set($event)"
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Forma de pago</label>
+          <select [ngModel]="formaPago()" (ngModelChange)="formaPago.set($event)"
             class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 cursor-pointer">
-            @for (ds of dianStatuses; track ds.value) {
-            <option [value]="ds.value">{{ ds.label }}</option>
+            @for (forma of formasPago; track forma.value) {
+            <option [value]="forma.value">{{ forma.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Financiación</label>
+          <select [ngModel]="financiadoraId()" (ngModelChange)="financiadoraId.set($event)"
+            class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 cursor-pointer">
+            <option value="">Todas las financiaciones</option>
+            <option value="EXTERNA">Financiación externa</option>
+            <option value="PROPIA">Financiación propia / sin financiadora</option>
+            @for (financiadora of financiadoras(); track financiadora.id) {
+            <option [value]="financiadora.id">{{ financiadora.nombre }}</option>
             }
           </select>
         </div>
@@ -147,45 +160,67 @@
     <div class="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
       <span class="mr-1 text-[11px] font-medium text-slate-400">Filtros activos:</span>
       @if (clientName()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
         Cliente: “{{ clientName() }}”
-        <button type="button" (click)="clientName.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-blue-100 cursor-pointer" aria-label="Quitar cliente">×</button>
+        <button type="button" (click)="clientName.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-blue-100 cursor-pointer" aria-label="Quitar cliente">×</button>
       </span>
       }
       @if (numeroFactura()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Factura: {{ numeroFactura() }}
-        <button type="button" (click)="numeroFactura.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar número factura">×</button>
+        <button type="button" (click)="numeroFactura.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar número factura">×</button>
       </span>
       }
       @if (tipoFactura()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Tipo: {{ tipoFactura() }}
-        <button type="button" (click)="tipoFactura.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar tipo factura">×</button>
+        <button type="button" (click)="tipoFactura.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar tipo factura">×</button>
       </span>
       }
       @if (status()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
         Estado: {{ getStatusLabel($any(status())) }}
-        <button type="button" (click)="status.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-emerald-100 cursor-pointer" aria-label="Quitar estado">×</button>
+        <button type="button" (click)="status.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-emerald-100 cursor-pointer" aria-label="Quitar estado">×</button>
       </span>
       }
-      @if (dianStatus()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700">
-        DIAN: {{ dianStatus() }}
-        <button type="button" (click)="dianStatus.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-indigo-100 cursor-pointer" aria-label="Quitar estado DIAN">×</button>
+      @if (formaPago()) {
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700">
+        Forma: {{ formaPago() === 'CONTADO' ? 'Contado' : 'Crédito' }}
+        <button type="button" (click)="formaPago.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-indigo-100 cursor-pointer" aria-label="Quitar forma de pago">×</button>
+      </span>
+      }
+      @if (financiadoraId()) {
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[11px] font-medium text-violet-700">
+        Financiación aplicada
+        <button type="button" (click)="financiadoraId.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-violet-100 cursor-pointer" aria-label="Quitar financiación">×</button>
       </span>
       }
       @if (startDate()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Desde: {{ startDate() }}
-        <button type="button" (click)="startDate.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar fecha inicio">×</button>
+        <button type="button" (click)="startDate.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar fecha inicio">×</button>
       </span>
       }
       @if (endDate()) {
-      <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+      <span
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Hasta: {{ endDate() }}
-        <button type="button" (click)="endDate.set(''); applyFilters()" class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar fecha fin">×</button>
+        <button type="button" (click)="endDate.set(''); applyFilters()"
+          class="rounded-full p-0.5 hover:bg-slate-200 cursor-pointer" aria-label="Quitar fecha fin">×</button>
       </span>
       }
     </div>

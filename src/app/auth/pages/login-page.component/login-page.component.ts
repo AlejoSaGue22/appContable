@@ -20,6 +20,7 @@ export class LoginPageComponent {
 
   private _isLoading = signal<boolean>(false);
   isLoading = computed(() => this._isLoading());
+  errorMessage = signal<string | null>(null);
 
   showPassword = signal<boolean>(false);
 
@@ -32,43 +33,66 @@ export class LoginPageComponent {
     password: ['', [Validators.required, Validators.minLength(4)]],
   });
 
+  constructor() {
+    this.formLogin.valueChanges.subscribe(() => {
+      if (this.errorMessage()) {
+        this.errorMessage.set(null);
+      }
+    });
+  }
+
   async onSubmit() {
+    if (this._isLoading()) return;
+
+    this.errorMessage.set(null);
     const valid = this.formLogin.valid;
     this.formLogin.markAllAsTouched();
 
     if (!valid) {
       this.notificacionService.error(
         'Por favor, completa los campos requeridos.',
-        'Campos no validos',
-        5000,
+        'Campos no válidos',
+        4000,
       );
       return;
     }
 
-    this.loader.show();
+    this._isLoading.set(true);
 
     const { email, password } = this.formLogin.value;
 
     this.authService
       .login(email!, password!)
-      .subscribe(async (isAuthenticaded) => {
-        if (isAuthenticaded.success == true) {
-          this.notificacionService.success(
-            'Has iniciado sesíon correctamente',
-            '¡Bienvenido!',
-            3000,
-          );
-          await this.router.navigateByUrl('/panel/dashboard');
-          this.loader.hide();
-          return;
-        }
+      .subscribe({
+        next: async (isAuthenticaded) => {
+          if (isAuthenticaded.success == true) {
+            this.notificacionService.success(
+              'Has iniciado sesión correctamente',
+              '¡Bienvenido!',
+              3000,
+            );
+            await this.router.navigateByUrl('/panel/dashboard');
+            this._isLoading.set(false);
+            return;
+          }
 
-        this.loader.hide();
-        this.notificacionService.error(
-          isAuthenticaded.error.message,
-          'Error de autenticación',
-          5000,
-        );
+          this._isLoading.set(false);
+          const message =
+            isAuthenticaded.error?.message ||
+            'Credenciales incorrectas. Verifica tu correo y contraseña.';
+          this.errorMessage.set(message);
+          this.notificacionService.error(
+            message,
+            'Error de autenticación',
+            5000,
+          );
+        },
+        error: () => {
+          this._isLoading.set(false);
+          const message = 'No se pudo conectar con el servidor. Intenta nuevamente.';
+          this.errorMessage.set(message);
+          this.notificacionService.error(message, 'Error de autenticación', 5000);
+        },
       });
   }
 }

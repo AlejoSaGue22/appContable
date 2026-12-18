@@ -195,8 +195,9 @@ export interface InvoiceFilters {
     type?: string;
     tipoFactura?: string;
     numeroFactura?: string;
-    dianStatus?: string;
     clientName?: string;
+    formaPago?: string;
+    financiadoraId?: string;
     startDate?: string;
     endDate?: string;
 }

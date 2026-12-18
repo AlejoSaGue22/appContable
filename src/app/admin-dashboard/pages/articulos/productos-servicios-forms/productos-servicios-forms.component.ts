@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HeaderInput, HeaderTitlePageComponent } from "@dashboard/components/header-title-page/header-title-page.component";
@@ -52,24 +52,38 @@ export class ProductosServiciosFormsComponent {
         observacion: ['']
     });
 
+    categorias = this.productoServicios.categorias;
+    categoriaEsServicio = signal(false);
+
     constructor() {
         this.formProductos.get('categoria')?.valueChanges.subscribe((categoriaId) => {
-            if (!categoriaId) return;
-            const selectedCategory = this.categorias.find((c) => c.codigo === categoriaId);
-            if (selectedCategory && selectedCategory.nombre.toLowerCase().includes('servicio')) {
-                this.formProductos.get('isInventariable')?.setValue(false);
-                this.formProductos.get('isInventariable')?.disable();
-            } else {
-                this.formProductos.get('isInventariable')?.enable();
-            }
+            this.actualizarReglaInventariable(categoriaId);
         });
+    }
+
+    private actualizarReglaInventariable(categoriaId: string | null): void {
+        const selectedCategory = this.categorias().find((category) =>
+            String(category.id) === String(categoriaId) || category.codigo === categoriaId
+        );
+        const esServicio = selectedCategory?.tipo === 'SERVICIO' ||
+            selectedCategory?.nombre?.toLowerCase().includes('servicio') === true;
+
+        this.categoriaEsServicio.set(esServicio);
+        const inventariableControl = this.formProductos.get('isInventariable');
+
+        if (esServicio) {
+            if (inventariableControl?.value !== false) {
+                inventariableControl?.setValue(false, { emitEvent: false });
+            }
+            inventariableControl?.disable({ emitEvent: false });
+        } else {
+            inventariableControl?.enable({ emitEvent: false });
+        }
     }
 
     productosID = toSignal(
         this.activateRoute.params.pipe(map((param) => param['id']))
     );
-    categorias = inject(ProductosService).categorias();
-
     productoIdRxResourse = rxResource({
         request: () => {
             // Solo cargar si NO está en modo modal
@@ -92,6 +106,7 @@ export class ProductosServiciosFormsComponent {
                     });
                     const isInv = p.isInventariable !== undefined ? p.isInventariable : (p.afectaInventario !== undefined ? p.afectaInventario : true);
                     this.formProductos.get('isInventariable')?.setValue(isInv);
+                    this.actualizarReglaInventariable(this.formProductos.get('categoria')?.value ?? null);
                 })
             );
         }
@@ -112,9 +127,11 @@ export class ProductosServiciosFormsComponent {
         }
 
         const rawValue = this.formProductos.getRawValue();
+        this.actualizarReglaInventariable(rawValue.categoria);
         const { precioventa, ...restValue } = rawValue;
         const formValue = {
             ...restValue,
+            isInventariable: this.categoriaEsServicio() ? false : restValue.isInventariable,
             precio: precioventa?.precio1,
             precioventa2: precioventa?.precio2
         };

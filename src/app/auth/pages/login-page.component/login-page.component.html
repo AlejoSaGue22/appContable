@@ -1,4 +1,4 @@
-<form class="space-y-6" [formGroup]="formLogin">
+<form class="space-y-6" [formGroup]="formLogin" (ngSubmit)="onSubmit()">
     <!-- Email Field -->
     <div class="space-y-2">
         <label for="email" class="block text-sm font-semibold text-slate-700">Correo Electrónico</label>
@@ -40,10 +40,26 @@
         <form-error-label [errorType]="formLogin.get('password')!" />
     </div>
 
+    @if (errorMessage()) {
+    <div role="alert"
+        class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>{{ errorMessage() }}</span>
+    </div>
+    }
+
     <!-- Submit Button -->
-    <button type="submit" (click)="onSubmit()"
-        class="w-full py-3.5 px-5 cursor-pointer bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:shadow-inner focus:ring-2 focus:ring-blue-500/40 outline-none">
-        Iniciar Sesión
+    <button type="submit" [disabled]="isLoading()"
+        class="w-full py-3.5 px-5 cursor-pointer bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:shadow-inner focus:ring-2 focus:ring-blue-500/40 outline-none disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2">
+        @if (isLoading()) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+        <span>Iniciando sesión...</span>
+        } @else {
+        <span>Iniciar Sesión</span>
+        }
     </button>
 
 </form>

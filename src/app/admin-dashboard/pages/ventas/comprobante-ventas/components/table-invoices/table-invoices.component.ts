@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PaginationComponent } from '@shared/components/pagination/pagination';
 import { CurrencyPipe } from '@angular/common';
+import { FinanciadoraVenta } from '@dashboard/interfaces/documento-venta-interface';
 
 @Component({
     selector: 'app-table-invoices',
@@ -31,6 +32,7 @@ export class TableInvoices {
     invoiceData = input.required<GetFacturaRequest[]>();
     loading = input<boolean>(false);
     activeFilters = input<InvoiceFilters>({});
+    financiadoras = input<FinanciadoraVenta[]>([]);
 
     filterChange = output<InvoiceFilters>();
     emitir = output<string>();
@@ -46,7 +48,8 @@ export class TableInvoices {
     status = signal<string>('');
     tipoFactura = signal<string>('');
     numeroFactura = signal<string>('');
-    dianStatus = signal<string>('');
+    formaPago = signal<string>('');
+    financiadoraId = signal<string>('');
     startDate = signal<string>('');
     endDate = signal<string>('');
 
@@ -56,7 +59,8 @@ export class TableInvoices {
         if (this.status()) count++;
         if (this.tipoFactura()) count++;
         if (this.numeroFactura()) count++;
-        if (this.dianStatus()) count++;
+        if (this.formaPago()) count++;
+        if (this.financiadoraId()) count++;
         if (this.startDate()) count++;
         if (this.endDate()) count++;
         return count;
@@ -72,7 +76,8 @@ export class TableInvoices {
                 this.status.set(filters.status ?? '');
                 this.tipoFactura.set(filters.tipoFactura ?? '');
                 this.numeroFactura.set(filters.numeroFactura ?? '');
-                this.dianStatus.set(filters.dianStatus ?? '');
+                this.formaPago.set(filters.formaPago ?? '');
+                this.financiadoraId.set(filters.financiadoraId ?? '');
                 this.startDate.set(filters.startDate ?? '');
                 this.endDate.set(filters.endDate ?? '');
 
@@ -82,7 +87,8 @@ export class TableInvoices {
                     filters.clientName ||
                     filters.tipoFactura ||
                     filters.numeroFactura ||
-                    filters.dianStatus ||
+                    filters.formaPago ||
+                    filters.financiadoraId ||
                     filters.startDate ||
                     filters.endDate
                 ) {
@@ -121,14 +127,10 @@ export class TableInvoices {
         { value: 'ESTANDAR', label: 'Estándar' },
     ];
 
-    readonly dianStatuses = [
-        { value: '', label: 'Todos los estados DIAN' },
-        { value: 'pending', label: 'Pendiente' },
-        { value: 'sent', label: 'Enviada' },
-        { value: 'processing', label: 'Procesando' },
-        { value: 'accepted', label: 'Aceptada' },
-        { value: 'rejected', label: 'Rechazada' },
-        { value: 'cancelled', label: 'Anulada' },
+    readonly formasPago = [
+        { value: '', label: 'Todas las formas de pago' },
+        { value: 'CONTADO', label: 'Contado' },
+        { value: 'CREDITO', label: 'Crédito' },
     ];
 
     applyFilters(): void {
@@ -138,7 +140,8 @@ export class TableInvoices {
         if (this.status()) filters.status = this.status();
         if (this.tipoFactura()) filters.tipoFactura = this.tipoFactura();
         if (this.numeroFactura()) filters.numeroFactura = this.numeroFactura();
-        if (this.dianStatus()) filters.dianStatus = this.dianStatus();
+        if (this.formaPago()) filters.formaPago = this.formaPago();
+        if (this.financiadoraId()) filters.financiadoraId = this.financiadoraId();
         if (this.startDate()) filters.startDate = this.startDate();
         if (this.endDate()) filters.endDate = this.endDate();
 
@@ -150,7 +153,8 @@ export class TableInvoices {
         this.status.set('');
         this.tipoFactura.set('');
         this.numeroFactura.set('');
-        this.dianStatus.set('');
+        this.formaPago.set('');
+        this.financiadoraId.set('');
         this.startDate.set('');
         this.endDate.set('');
 

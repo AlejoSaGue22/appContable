@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CardsTotales } from "@shared/components/num-cards-totales/num-cards-totales.component";
 import { PaginationService } from '@shared/components/pagination/pagination.service';
@@ -20,7 +20,7 @@ import { avisarAdvertenciasInventario } from '@dashboard/services/inventario.ser
 
 @Component({
     selector: 'app-documento-soporte',
-    imports: [CommonModule, LoaderComponent, TableDocumentosSoporteComponent, ModalComponent, HeaderTitlePageComponent, ErrorPages, CurrencyPipe],
+    imports: [CommonModule, RouterLink, LoaderComponent, TableDocumentosSoporteComponent, ModalComponent, HeaderTitlePageComponent, ErrorPages, CurrencyPipe],
     templateUrl: './documento-soporte.component.html',
     standalone: true
 })
