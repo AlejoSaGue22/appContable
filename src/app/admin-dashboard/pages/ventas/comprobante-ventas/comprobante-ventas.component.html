@@ -10,8 +10,8 @@
 
   @if (hasLoaded() && comprobanteVentasResource.hasValue()) {
   <app-table-invoices [invoiceData]="invoices()" [loading]="comprobanteVentasResource.isLoading()"
-    [activeFilters]="filters()" [financiadoras]="financiadoras()" (filterChange)="onFilterChange($event)" (emitir)="onEmitir($event)"
-    (emitirEstandar)="onEmitirEstandar($event)" (anular)="openModalItem($event, 'anular')"
+    [activeFilters]="filters()" [financiadoras]="financiadoras()" (filterChange)="onFilterChange($event)"
+    (emitir)="onEmitir($event)" (emitirEstandar)="onEmitirEstandar($event)" (anular)="openModalItem($event, 'anular')"
     (delete)="openModalItem($event, 'delete')" (downloadPDF)="onDownloadPDF($event)"
     (downloadXML)="onDownloadXML($event)" (retry)="onRetry($event)" />
   }
@@ -37,8 +37,8 @@
       }}
     </h3>
     <p class="text-sm text-gray-500 mb-8 max-w-xs mx-auto">
-      Esta acción {{ action() === "anular" ? "anulará" : "eliminará" }} el
-      comprobante permanentemente. ¿Deseas continuar?
+      Esta acción {{ action() === "anular" ? "anulará" : "eliminará" }} el comprobante permanentemente. ¿Deseas
+      continuar?
     </p>
 
     <div class="flex flex-col sm:flex-row gap-3">

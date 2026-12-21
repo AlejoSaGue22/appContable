@@ -161,7 +161,7 @@
       <span class="mr-1 text-[11px] font-medium text-slate-400">Filtros activos:</span>
       @if (clientName()) {
       <span
-        class="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+        class="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Cliente: “{{ clientName() }}”
         <button type="button" (click)="clientName.set(''); applyFilters()"
           class="rounded-full p-0.5 hover:bg-blue-100 cursor-pointer" aria-label="Quitar cliente">×</button>
@@ -185,7 +185,7 @@
       }
       @if (status()) {
       <span
-        class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Estado: {{ getStatusLabel($any(status())) }}
         <button type="button" (click)="status.set(''); applyFilters()"
           class="rounded-full p-0.5 hover:bg-emerald-100 cursor-pointer" aria-label="Quitar estado">×</button>
@@ -193,7 +193,7 @@
       }
       @if (formaPago()) {
       <span
-        class="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700">
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Forma: {{ formaPago() === 'CONTADO' ? 'Contado' : 'Crédito' }}
         <button type="button" (click)="formaPago.set(''); applyFilters()"
           class="rounded-full p-0.5 hover:bg-indigo-100 cursor-pointer" aria-label="Quitar forma de pago">×</button>
@@ -201,7 +201,7 @@
       }
       @if (financiadoraId()) {
       <span
-        class="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[11px] font-medium text-violet-700">
+        class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
         Financiación aplicada
         <button type="button" (click)="financiadoraId.set(''); applyFilters()"
           class="rounded-full p-0.5 hover:bg-violet-100 cursor-pointer" aria-label="Quitar financiación">×</button>

@@ -27,6 +27,7 @@ import { CuentasContablesService } from '../../../services/cuentas-contables.ser
 import { ListGroupDropdownComponent } from '@shared/components/list-group-dropdown/list-group-dropdown.component';
 import { GetCuentasContables } from '@dashboard/interfaces/catalogs-interface';
 import { CurrencyFormatDirective } from '@shared/directives/currency-format.directive';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-cuenta-form-modal',
@@ -44,15 +45,15 @@ export class CuentaFormModalComponent implements OnInit {
   @Input() isOpen = false;
   @Input() account: CuentaBancaria | null = null;
   @Output() close = new EventEmitter<void>();
-  @Output() submit = new EventEmitter<'create' | 'update'>();
+  @Output() saved = new EventEmitter<'create' | 'update'>();
 
   form: FormGroup = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(120)]],
-    bancoId: [''],
+    bancoId: ['', [Validators.required]],
     tipoCuenta: [TipoCuentaBancaria.BANCO, [Validators.required]],
     numeroCuenta: ['', [Validators.maxLength(30)]],
     codigoCuentaContable: ['', [Validators.required]],
-    saldoInicial: [0, [Validators.required]],
+    saldoInicial: [0],
     cuentaContrapartidaCodigo: [''],
     observaciones: ['', [Validators.maxLength(500)]],
   });
@@ -61,6 +62,8 @@ export class CuentaFormModalComponent implements OnInit {
   cuentasContables = signal<GetCuentasContables[]>([]);
   tiposCuenta = Object.values(TipoCuentaBancaria);
   isSubmitting = signal(false);
+  selectedCodigoCuenta = signal<string>('');
+  saldoInicialValue = signal<number>(0);
 
   cuentasContableActivos = computed(() => {
     const cuentasContables = this.cuentasContables();
@@ -73,7 +76,7 @@ export class CuentaFormModalComponent implements OnInit {
 
   /** Saldo contable actual de la cuenta asociada elegida (fuente de verdad). */
   cuentaAsociadaSaldo = computed<number | null>(() => {
-    const codigo = this.form.get('codigoCuentaContable')?.value as string | null;
+    const codigo = this.selectedCodigoCuenta();
     if (!codigo) return null;
     const found = this.cuentasContables().find((c) => c.codigo === codigo);
     return found?.saldo ?? null;
@@ -83,7 +86,7 @@ export class CuentaFormModalComponent implements OnInit {
   saldoProyectado = computed<number | null>(() => {
     const base = this.cuentaAsociadaSaldo();
     if (base === null) return null;
-    const aporte = Number(this.form.get('saldoInicial')?.value ?? 0);
+    const aporte = this.saldoInicialValue();
     return Math.round((base + aporte) * 100) / 100;
   });
 
@@ -93,7 +96,12 @@ export class CuentaFormModalComponent implements OnInit {
 
   /** La contrapartida se exige con cualquier aporte distinto de cero (positivo o negativo). */
   get requiereContrapartida(): boolean {
-    return Number(this.form.get('saldoInicial')?.value ?? 0) !== 0;
+    return Number(this.form.get('saldoInicial')?.value || 0) !== 0;
+  }
+
+  hasError(controlName: string): boolean {
+    const control = this.form.get(controlName);
+    return !!(control && control.invalid && (control.touched || control.dirty));
   }
 
   getCuentaContableDisplay(): string {
@@ -119,8 +127,10 @@ export class CuentaFormModalComponent implements OnInit {
     });
 
     this.form.get('saldoInicial')?.valueChanges.subscribe((saldo) => {
+      const numericSaldo = Number(saldo || 0);
+      this.saldoInicialValue.set(isNaN(numericSaldo) ? 0 : numericSaldo);
       const contrapartidaControl = this.form.get('cuentaContrapartidaCodigo');
-      if (Number(saldo ?? 0) !== 0) {
+      if (numericSaldo !== 0) {
         contrapartidaControl?.setValidators([Validators.required]);
       } else {
         contrapartidaControl?.clearValidators();
@@ -139,6 +149,12 @@ export class CuentaFormModalComponent implements OnInit {
         saldoInicial: this.account.saldoInicial,
         observaciones: this.account.observaciones,
       });
+      this.selectedCodigoCuenta.set(this.account.codigoCuentaContable ?? '');
+      this.saldoInicialValue.set(Number(this.account.saldoInicial ?? 0));
+      if (this.account.tipoCuenta !== TipoCuentaBancaria.BANCO) {
+        this.form.get('bancoId')?.clearValidators();
+        this.form.get('bancoId')?.updateValueAndValidity();
+      }
       this.form.get('saldoInicial')?.disable();
       this.form.get('codigoCuentaContable')?.disable();
       this.form.get('cuentaContrapartidaCodigo')?.disable();
@@ -169,17 +185,21 @@ export class CuentaFormModalComponent implements OnInit {
 
   onCuentaSeleccionada(cuenta: GetCuentasContables) {
     this.form.patchValue({ cuentaContrapartidaCodigo: cuenta.codigo });
+    this.form.get('cuentaContrapartidaCodigo')?.markAsTouched();
   }
 
   onSelectCuentaContable(cuenta: GetCuentasContables) {
+    this.selectedCodigoCuenta.set(cuenta.codigo);
     this.form.patchValue({ codigoCuentaContable: cuenta.codigo });
+    this.form.get('codigoCuentaContable')?.markAsTouched();
   }
 
   onSubmit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.notificationService.error(
-        'Por favor, complete el formulario correctamente',
+        'Por favor, revisa los campos obligatorios marcados en rojo antes de continuar.',
+        'Formulario incompleto',
       );
       return;
     }
@@ -202,33 +222,54 @@ export class CuentaFormModalComponent implements OnInit {
         numeroCuenta: raw.numeroCuenta ?? '',
         observaciones: raw.observaciones ?? '',
       };
-      this.cuentasService.updateCuenta(this.account.id, dto).subscribe({
-        next: () => {
-          this.submit.emit('update');
-          this.isSubmitting.set(false);
-        },
-        error: (err) => {
-          this.notificationService.error('Error al actualizar la cuenta', err);
-          this.isSubmitting.set(false);
-        },
-        complete: () => {
-          this.loaderService.hide();
-        },
-      });
+      this.cuentasService
+        .updateCuenta(this.account.id, dto)
+        .pipe(
+          finalize(() => {
+            this.isSubmitting.set(false);
+            this.loaderService.hide();
+          }),
+        )
+        .subscribe({
+          next: () => {
+            this.saved.emit('update');
+          },
+          error: (err) => {
+            this.notificationService.error(
+              err?.error?.message || 'Ocurrió un error al actualizar la cuenta',
+              'Error al actualizar la cuenta',
+            );
+          },
+        });
     } else {
-      this.cuentasService.createCuenta(this.form.getRawValue()).subscribe({
-        next: () => {
-          this.submit.emit('create');
-          this.isSubmitting.set(false);
-        },
-        error: (err) => {
-          this.notificationService.error('Error al crear la cuenta', err);
-          this.isSubmitting.set(false);
-        },
-        complete: () => {
-          this.loaderService.hide();
-        },
-      });
+      const raw = this.form.getRawValue();
+      const saldoInicial = Number(raw.saldoInicial || 0);
+      const payload = {
+        ...raw,
+        bancoId: raw.bancoId || undefined,
+        saldoInicial: isNaN(saldoInicial) ? 0 : saldoInicial,
+        cuentaContrapartidaCodigo:
+          saldoInicial !== 0 ? raw.cuentaContrapartidaCodigo : undefined,
+      };
+      this.cuentasService
+        .createCuenta(payload)
+        .pipe(
+          finalize(() => {
+            this.isSubmitting.set(false);
+            this.loaderService.hide();
+          }),
+        )
+        .subscribe({
+          next: () => {
+            this.saved.emit('create');
+          },
+          error: (err) => {
+            this.notificationService.error(
+              err?.error?.message || 'Ocurrió un error al crear la cuenta',
+              'Error al crear la cuenta',
+            );
+          },
+        });
     }
   }
 

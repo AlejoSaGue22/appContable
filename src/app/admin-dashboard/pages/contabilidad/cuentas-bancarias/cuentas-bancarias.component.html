@@ -60,7 +60,7 @@
 <!-- Modal -->
 @if (isModalOpen()) {
 <app-cuenta-form-modal [isOpen]="isModalOpen()" [account]="selectedAccount()" (close)="closeModal()"
-    (submit)="onFormSubmit($event)"></app-cuenta-form-modal>
+    (saved)="onFormSubmit($event)"></app-cuenta-form-modal>
 }
 
 <!-- Modal Transferencia -->
