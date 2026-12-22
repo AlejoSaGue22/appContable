@@ -160,13 +160,9 @@
             <label class="block text-xs font-medium text-gray-500 mb-2">
               Cuenta Contable del Activo <span class="text-red-500">*</span>
             </label>
-            <select formControlName="cuentaActivoId"
-              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-500/10 focus:border-slate-500 outline-none transition-all cursor-pointer">
-              <option value="" disabled>Seleccione una cuenta...</option>
-              @for (cuenta of cuentasActivo; track cuenta.id) {
-              <option [value]="cuenta.id">{{ cuenta.codigo }} - {{ cuenta.nombre }}</option>
-              }
-            </select>
+            <app-searchable-select formControlName="cuentaActivoId" [items]="cuentasActivo()"
+              [labelKeys]="['codigo', 'nombre']" valueKey="id" placeholder="Buscar cuenta del activo..."
+              emptyLabel="Seleccionar cuenta..." />
             <form-error-label [errorType]="form.get('cuentaActivoId')!" />
           </div>
 
@@ -174,13 +170,9 @@
             <label class="block text-xs font-medium text-gray-500 mb-2">
               Cuenta Depreciación Acumulada <span class="text-red-500">*</span>
             </label>
-            <select formControlName="cuentaDepreciacionAcumuladaId"
-              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-500/10 focus:border-slate-500 outline-none transition-all cursor-pointer">
-              <option value="" disabled>Seleccione una cuenta...</option>
-              @for (cuenta of cuentasActivo; track cuenta.id) {
-              <option [value]="cuenta.id">{{ cuenta.codigo }} - {{ cuenta.nombre }}</option>
-              }
-            </select>
+            <app-searchable-select formControlName="cuentaDepreciacionAcumuladaId" [items]="cuentasActivo()"
+              [labelKeys]="['codigo', 'nombre']" valueKey="id" placeholder="Buscar cuenta de depreciación..."
+              emptyLabel="Seleccionar cuenta..." />
             <form-error-label [errorType]="form.get('cuentaDepreciacionAcumuladaId')!" />
           </div>
 
@@ -188,13 +180,9 @@
             <label class="block text-xs font-medium text-gray-500 mb-2">
               Cuenta Gasto por Depreciación <span class="text-red-500">*</span>
             </label>
-            <select formControlName="cuentaGastoDepreciacionId"
-              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-500/10 focus:border-slate-500 outline-none transition-all cursor-pointer">
-              <option value="" disabled>Seleccione una cuenta...</option>
-              @for (cuenta of cuentasGasto; track cuenta.id) {
-              <option [value]="cuenta.id">{{ cuenta.codigo }} - {{ cuenta.nombre }}</option>
-              }
-            </select>
+            <app-searchable-select formControlName="cuentaGastoDepreciacionId" [items]="cuentasGasto()"
+              [labelKeys]="['codigo', 'nombre']" valueKey="id" placeholder="Buscar cuenta de gasto..."
+              emptyLabel="Seleccionar cuenta..." />
             <form-error-label [errorType]="form.get('cuentaGastoDepreciacionId')!" />
           </div>
         </div>
@@ -216,28 +204,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label class="block text-xs font-medium text-gray-500 mb-2">Proveedor</label>
-            <select formControlName="proveedorId"
-              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-500/10 focus:border-slate-500 outline-none transition-all cursor-pointer">
-              <option value="">Ninguno</option>
-              @for (proveedor of proveedores(); track proveedor.id) {
-              <option [value]="proveedor.id">
-                {{ proveedor.identificacion }} - {{ proveedor.razonSocial || (proveedor.nombre + ' ' +
-                proveedor.apellido) }}
-              </option>
-              }
-            </select>
+            <app-searchable-select formControlName="proveedorId" [items]="proveedoresSelect()"
+              [labelKeys]="['identificacion', 'displayName']" valueKey="id" placeholder="Buscar proveedor..."
+              emptyLabel="Ninguno" />
             <form-error-label [errorType]="form.get('proveedorId')!" />
           </div>
 
           <div>
             <label class="block text-xs font-medium text-gray-500 mb-2">Centro de Costo</label>
-            <select formControlName="centroCostoId"
-              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-500/10 focus:border-slate-500 outline-none transition-all cursor-pointer">
-              <option value="">Ninguno</option>
-              @for (centro of centrosCostos(); track centro.id) {
-              <option [value]="centro.id">{{ centro.codigo }} - {{ centro.nombre }}</option>
-              }
-            </select>
+            <app-searchable-select formControlName="centroCostoId" [items]="centrosCostos()"
+              [labelKeys]="['codigo', 'nombre']" valueKey="id" placeholder="Buscar centro de costo..."
+              emptyLabel="Ninguno" />
             <form-error-label [errorType]="form.get('centroCostoId')!" />
           </div>
         </div>

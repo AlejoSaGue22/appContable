@@ -250,6 +250,13 @@ export class FacturaCompraFormsPageComponent implements OnInit {
                 this.loadFactura(id);
             } else {
                 this.factura.set(null);
+                this.notasResumen.set(null);
+                const cloneFrom = this.activatedRoute.snapshot.queryParams['cloneFrom'];
+                if (cloneFrom) {
+                    this.headTitle.title = 'Clonar Factura de Compra';
+                    this.headTitle.slog = 'Se crea nueva factura de compra basada en factura existente';
+                    this.loadFacturaForClone(cloneFrom);
+                }
             }
         });
 
@@ -387,6 +394,112 @@ export class FacturaCompraFormsPageComponent implements OnInit {
         this.productosItemsForm.patchValue({ producto });
     }
 
+    private populateItemsFromInvoice(invoiceItems: (ItemFacturaResponse | any)[]): void {
+        while (this.items.length > 0) {
+            this.items.removeAt(0);
+        }
+
+        invoiceItems.forEach((item: ItemFacturaResponse | any) => {
+            let tipoConceptoVal = 'PRODUCTO';
+            let nombreDisplay = item.articulo?.nombre || '';
+            let prodId = item.articuloId || null;
+            let cuentaId = item.cuentaContableId || null;
+
+            if (item.cuentaContableId || item.cuentaContable) {
+                const accountId = item.cuentaContableId || item.cuentaContable?.id;
+                const asset = this.activosFijosList().find(a => a.cuentaActivoId === accountId);
+                if (asset) {
+                    tipoConceptoVal = 'ACTIVO_FIJO';
+                    nombreDisplay = `Activo: ${asset.codigo} · ${asset.nombre}`;
+                    prodId = asset.id;
+                } else {
+                    tipoConceptoVal = 'CUENTA';
+                    const cuenta = item.cuentaContable || item.cuenta;
+                    nombreDisplay = cuenta ? `${cuenta.codigo} · ${cuenta.nombre}` : '';
+                }
+            } else {
+                const isAsset = item.articulo?.categoriaArticulo?.codigo === 'activos-fijos';
+                if (isAsset) {
+                    tipoConceptoVal = 'ACTIVO_FIJO';
+                }
+            }
+
+            const newItem = this.fb.group({
+                tipoConcepto: [tipoConceptoVal],
+                productoId: [prodId],
+                cuentaContableId: [cuentaId],
+                productoNombre: [nombreDisplay],
+                cantidad: [item.quantity],
+                precioUnitario: [item.unitPrice],
+                iva: [item.porcentajeIva],
+                impuestoId: [item.impuestoId || ''],
+                descuento: [item.descuento],
+                subtotal: [item.valorSubtotal],
+                total: [item.itemTotal],
+                descripcion: [item.descripcion || '']
+            });
+            this.items.push(newItem);
+        });
+    }
+
+    loadFacturaForClone(id: string): void {
+        this.loaderService.show('Cargando factura para clonar...');
+        this.facturaService.getFacturaCompraById(id).subscribe({
+            next: (factura) => {
+                if (!factura.success || !factura.data?.data?.[0]) {
+                    this.notificationService.error('No se encontró la factura de compra para clonar', 'Error');
+                    this.loaderService.hide();
+                    return;
+                }
+
+                const invoice = factura.data.data[0];
+                this.factura.set(null);
+                this.notasResumen.set(null);
+                this.anticiposAsociados.set([]);
+
+                this.populateItemsFromInvoice(invoice.items || []);
+
+                const prov = invoice.proveedor;
+                const providerName = prov ? (prov.razonSocial?.trim() || `${prov.nombre || ''} ${prov.apellido || ''}`.trim()) : '';
+                const abrev = prov?.tipoDocumentoRel?.abreviatura || '';
+                const ident = prov ? (abrev ? `${abrev} - ${prov.identificacion}` : prov.identificacion) : '';
+
+                // Primero aplicamos formaPago para activar las validaciones correspondientes
+                this.formCompra.patchValue({
+                    formaPago: invoice.formaPago,
+                });
+
+                this.formCompra.patchValue({
+                    proveedorSearch: providerName,
+                    proveedor: invoice.proveedorId,
+                    numeroIdentificacion: ident,
+                    email: prov?.email || '',
+                    telefono: prov?.telefono || '',
+                    fechaEmision: new Date().toISOString().substring(0, 10),
+                    fechaVencimiento: invoice.formaPago === FormaPago.CREDITO
+                        ? (invoice.fechaVencimiento ? String(invoice.fechaVencimiento).substring(0, 10) : '')
+                        : '',
+                    metodoPago: invoice.formaPago === FormaPago.CONTADO ? (invoice.metodoPago || '') : '',
+                    cuentaBancariaId: invoice.formaPago === FormaPago.CONTADO ? (invoice.cuentaBancariaId || '') : '',
+                    referencia: '',
+                    observaciones: invoice.observaciones || '',
+                });
+
+                this.calcularTotal();
+
+                if (invoice.proveedorId) {
+                    this.cargarAnticiposDisponibles(invoice.proveedorId);
+                }
+
+                this.loaderService.hide();
+            },
+            error: () => {
+                this.notificationService.error('Error al cargar factura de compra para clonar', 'Error');
+                this.loaderService.hide();
+            },
+        });
+    }
+
     loadFactura(id: string) {
         this.loaderService.show();
         this.facturaService.getFacturaCompraById(id).subscribe({
@@ -402,51 +515,7 @@ export class FacturaCompraFormsPageComponent implements OnInit {
                         });
                     }
 
-                    while (this.items.length > 0) {
-                        this.items.removeAt(0);
-                    }
-
-                    invoice.items.forEach((item: ItemFacturaResponse | any) => {
-                        let tipoConceptoVal = 'PRODUCTO';
-                        let nombreDisplay = item.articulo?.nombre || '';
-                        let prodId = item.articuloId || null;
-                        let cuentaId = item.cuentaContableId || null;
-
-                        if (item.cuentaContableId || item.cuentaContable) {
-                            const accountId = item.cuentaContableId || item.cuentaContable?.id;
-                            const asset = this.activosFijosList().find(a => a.cuentaActivoId === accountId);
-                            if (asset) {
-                                tipoConceptoVal = 'ACTIVO_FIJO';
-                                nombreDisplay = `Activo: ${asset.codigo} · ${asset.nombre}`;
-                                prodId = asset.id;
-                            } else {
-                                tipoConceptoVal = 'CUENTA';
-                                const cuenta = item.cuentaContable || item.cuenta;
-                                nombreDisplay = cuenta ? `${cuenta.codigo} · ${cuenta.nombre}` : '';
-                            }
-                        } else {
-                            const isAsset = item.articulo?.categoriaArticulo?.codigo === 'activos-fijos';
-                            if (isAsset) {
-                                tipoConceptoVal = 'ACTIVO_FIJO';
-                            }
-                        }
-
-                        const newItem = this.fb.group({
-                            tipoConcepto: [tipoConceptoVal],
-                            productoId: [prodId],
-                            cuentaContableId: [cuentaId],
-                            productoNombre: [nombreDisplay],
-                            cantidad: [item.quantity],
-                            precioUnitario: [item.unitPrice],
-                            iva: [item.porcentajeIva],
-                            impuestoId: [item.impuestoId || ''],
-                            descuento: [item.descuento],
-                            subtotal: [item.valorSubtotal],
-                            total: [item.itemTotal],
-                            descripcion: [item.descripcion || '']
-                        });
-                        this.items.push(newItem);
-                    });
+                    this.populateItemsFromInvoice(invoice.items || []);
 
                     const prov = invoice.proveedor;
                     const providerName = prov ? (prov.razonSocial?.trim() || `${prov.nombre || ''} ${prov.apellido || ''}`.trim()) : '';

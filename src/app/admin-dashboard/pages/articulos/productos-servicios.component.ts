@@ -37,6 +37,9 @@ export class ProductosServiciosComponent {
     hasLoaded = signal<boolean>(false);
     idProductoToModal = signal<string>('');
     isModalEdit = false;
+    isToggleModalOpen = false;
+    togglingStatus = signal<boolean>(false);
+    articuloToToggle = signal<{ id: string; codigo: string; nombre: string; isActive: boolean } | null>(null);
     isKardexOpen = false;
     kardexArticuloId = signal<string>('');
     kardexArticuloNombre = signal<string>('');
@@ -117,21 +120,47 @@ export class ProductosServiciosComponent {
 
     toggleArticulo(id: string): void {
         const articulo = this.articulos().find((item) => item.id === id);
-        const accion = articulo?.isActive !== false ? 'inactivar' : 'activar';
-        if (!window.confirm(`¿Deseas ${accion} este artículo?`)) return;
+        if (!articulo) return;
+        this.articuloToToggle.set({
+            id: articulo.id,
+            codigo: articulo.codigo || '',
+            nombre: articulo.nombre || '',
+            isActive: articulo.isActive !== false,
+        });
+        this.isToggleModalOpen = true;
+    }
 
-        this.productoServicio.toggleStatus(id).subscribe({
+    cerrarToggleModal(): void {
+        if (this.togglingStatus()) return;
+        this.isToggleModalOpen = false;
+        this.articuloToToggle.set(null);
+    }
+
+    confirmarToggleArticulo(): void {
+        const target = this.articuloToToggle();
+        if (!target || this.togglingStatus()) return;
+
+        this.togglingStatus.set(true);
+        this.productoServicio.toggleStatus(target.id).subscribe({
             next: (articulo) => {
+                this.togglingStatus.set(false);
+                this.isToggleModalOpen = false;
+                this.articuloToToggle.set(null);
                 this.notificacionService.success(
-                    articulo.isActive ? 'Artículo activado correctamente' : 'Artículo inactivado correctamente',
-                    'Estado actualizado',
+                    articulo.isActive
+                        ? `"${target.nombre}" fue activado y vuelve a estar disponible.`
+                        : `"${target.nombre}" fue inactivado y ya no aparecerá en nuevos documentos.`,
+                    articulo.isActive ? 'Artículo activado' : 'Artículo inactivado',
                 );
                 this.productorxResource.reload();
             },
-            error: (error) => this.notificacionService.error(
-                error?.error?.message || 'No se pudo actualizar el estado del artículo',
-                'Error',
-            ),
+            error: (error) => {
+                this.togglingStatus.set(false);
+                this.notificacionService.error(
+                    error?.error?.message || 'No se pudo actualizar el estado del artículo',
+                    'Error',
+                );
+            },
         });
     }
 

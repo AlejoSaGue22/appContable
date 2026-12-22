@@ -180,31 +180,32 @@
           </div>
 
           @if (formCompra.get("tipo")?.value == "electronico") {
-          <div class="mt-4 rounded-lg border border-violet-200 bg-violet-50/50 p-4">
-            <h4 class="text-sm font-semibold text-violet-900 mb-3">Datos DIAN — Documento Electrónico</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label class="block mb-2 text-sm text-slate-600">
-                  Modo de generación <span class="text-red-500">*</span>
-                </label>
-                <select
-                  class="w-full bg-white text-slate-700 text-sm border border-slate-200 rounded pl-3 pr-8 py-2 cursor-pointer"
-                  formControlName="generationMode">
-                  <option value="1">1 — Por operación (compra del día)</option>
-                  <option value="2">2 — Acumulado semanal</option>
-                </select>
-                <form-error-label [errorType]="formCompra.get('generationMode')!" />
-              </div>
+          <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input type="checkbox"
+                  [checked]="formCompra.get('generationMode')?.value === '2'"
+                  (change)="onAcumuladoSemanalChange($event)"
+                  class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                <div>
+                  <span class="block text-sm font-medium text-slate-700">
+                    Acumulado semanal <span class="text-xs font-normal text-slate-400">(opcional · DIAN)</span>
+                  </span>
+                  <span class="block text-xs text-slate-500">
+                    Actívalo solo si reportas compras de días anteriores; si se deja desmarcado se emite por operación del día.
+                  </span>
+                </div>
+              </label>
 
               @if (formCompra.get("generationMode")?.value == "2") {
-              <div>
-                <label class="block mb-2 text-sm text-slate-600">
+              <div class="sm:w-64 shrink-0">
+                <label class="block mb-1 text-xs font-medium text-slate-600">
                   Fecha de adquisición <span class="text-red-500">*</span>
-                  <span class="text-xs text-slate-400">(máx. 6 días atrás)</span>
+                  <span class="text-slate-400 font-normal">(máx. 6 días atrás)</span>
                 </label>
                 <input
-                  class="w-full bg-white text-slate-700 text-sm border rounded-md px-3 py-2"
-                  formControlName="periodStartDate" type="date" />
+                  class="w-full bg-white text-slate-700 text-sm border border-slate-300 rounded-md px-3 py-1.5"
+                  formControlName="periodStartDate" type="date" [max]="minDate()" />
                 <form-error-label [errorType]="formCompra.get('periodStartDate')!" />
               </div>
               }

@@ -116,6 +116,7 @@ export class InvoiceDetailsComponent {
             pendiente: 'Pendiente de cobro',
             parcial: 'Pago parcial',
             pagado: 'Pagado',
+            vencido: 'Vencida',
             vencida: 'Vencida',
         };
         return status ? (map[status] ?? status) : '—';

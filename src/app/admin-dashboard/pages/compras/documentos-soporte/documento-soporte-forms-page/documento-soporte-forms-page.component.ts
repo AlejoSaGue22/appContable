@@ -831,7 +831,16 @@ export class DocumentoSoporteFormsPageComponent implements OnInit {
     }
 
     /** Valida el periodo DIAN (modo acumulado semanal exige fecha dentro de los últimos 6 días). */
+    onAcumuladoSemanalChange(event: Event): void {
+        const checked = (event.target as HTMLInputElement).checked;
+        this.formCompra.patchValue({
+            generationMode: checked ? '2' : '1',
+            ...(checked ? {} : { periodStartDate: '' }),
+        });
+    }
+
     validarPeriodo(): boolean {
+        if (this.formCompra.controls.tipo.value !== 'electronico') return true;
         const mode = this.formCompra.controls.generationMode.value || '1';
         if (mode !== '2') return true;
         const raw = this.formCompra.controls.periodStartDate.value;

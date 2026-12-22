@@ -167,6 +167,8 @@ export interface PagoHistorial {
     numeroContraparte: string;
     creadoPor: string;
     asientoId: number | null;
+    estado?: 'activo' | 'anulado' | string;
+    motivoAnulacion?: string | null;
     cuentaBancaria?: {
         id: string;
         nombre: string;

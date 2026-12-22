@@ -1,6 +1,6 @@
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Component, signal, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormaPago } from '@dashboard/interfaces/documento-venta-interface';
 import { FacturaCompraResponse } from '@dashboard/interfaces/factura-compra-interface';
 import { FacturaNotasResumen } from '@dashboard/interfaces/documento-venta-interface';
@@ -36,6 +36,7 @@ export class CompraDetailsComponent implements OnInit {
     constructor(
         private facturasService: FacturaCompraService,
         private route: ActivatedRoute,
+        private router: Router,
         private asientosService: AsientosHttpService,
         private pagosService: PagosHttpService,
         private notificationService: NotificationService,
@@ -156,6 +157,14 @@ export class CompraDetailsComponent implements OnInit {
             const tercero = c.proveedor ? `${c.proveedor.razonSocial || c.proveedor.nombre + ' ' + c.proveedor.apellido} - ${c.proveedor.identificacion}` : '—';
             this.printService.printAsientoContable(this.asientos, c.numero, tercero);
         }
+    }
+
+    clonarFactura(): void {
+        const c = this.compra();
+        if (!c) return;
+        this.router.navigate(['/panel/compras/purchases/new'], {
+            queryParams: { cloneFrom: c.id },
+        });
     }
 
     formatDate(date: string | Date): string {

@@ -550,11 +550,19 @@
               </thead>
               <tbody>
                 @for (cobro of cobros; track cobro.id) {
-                <tr>
+                <tr [class.opacity-50]="cobro.estado === 'anulado'">
                   <td>{{ cobro.fecha | date: "dd/MM/yyyy" }}</td>
                   <td class="capitalize">{{ cobro.medioPago }}</td>
-                  <td>{{ cobro.referencia || "—" }}</td>
-                  <td class="text-right font-semibold tabular-nums text-green-700">
+                  <td>
+                    {{ cobro.referencia || "—" }}
+                    @if (cobro.estado === 'anulado') {
+                    <span class="ml-1.5 inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-600 border border-red-200">
+                      Anulado
+                    </span>
+                    }
+                  </td>
+                  <td class="text-right font-semibold tabular-nums"
+                    [ngClass]="cobro.estado === 'anulado' ? 'text-gray-400 line-through' : 'text-green-700'">
                     {{
                     cobro.monto | currency: "" : "symbol" : "0.0-0"
                     }}

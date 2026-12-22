@@ -13,6 +13,7 @@ import { CentrosCostosService } from '../../../administracion/configuraciones/pa
 import { GetCuentasContables } from '../../interfaces/cuentas-contables.interface';
 import { CatalogsStore } from '@dashboard/services/catalogs.store';
 import { CurrencyFormatDirective } from '@shared/directives/currency-format.directive';
+import { SearchableSelectComponent } from '@shared/components/searchable-select/searchable-select.component';
 
 @Component({
   selector: 'app-activos-fijos-form',
@@ -24,7 +25,8 @@ import { CurrencyFormatDirective } from '@shared/directives/currency-format.dire
     HeaderTitlePageComponent,
     BreadcrumbComponent,
     FormErrorLabelComponent,
-    CurrencyFormatDirective
+    CurrencyFormatDirective,
+    SearchableSelectComponent
   ],
   templateUrl: './activos-fijos-form.component.html',
 })
@@ -158,13 +160,20 @@ export class ActivosFijosFormComponent implements OnInit {
     });
   }
 
-  get cuentasActivo() {
-    return this.cuentasContables().filter(c => c.tipo === 'ACTIVO');
-  }
+  public cuentasActivo = computed(() =>
+    this.cuentasContables().filter(c => c.tipo === 'ACTIVO')
+  );
 
-  get cuentasGasto() {
-    return this.cuentasContables().filter(c => c.tipo === 'GASTO');
-  }
+  public cuentasGasto = computed(() =>
+    this.cuentasContables().filter(c => c.tipo === 'GASTO')
+  );
+
+  public proveedoresSelect = computed(() =>
+    this.proveedores().map(p => ({
+      ...p,
+      displayName: p.razonSocial || [p.nombre, p.apellido].filter(Boolean).join(' ').trim(),
+    }))
+  );
 
   depreciacionMensual = computed(() => {
     const valor = this.form.get('valorAdquisicion')?.value || 0;
