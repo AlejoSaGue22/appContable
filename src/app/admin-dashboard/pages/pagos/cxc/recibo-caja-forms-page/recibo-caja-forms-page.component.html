@@ -61,6 +61,8 @@
             <div class="relative">
               <app-list-group-dropdown title="" [dataList]="clientes()"
                 [labelKey]="['nombreDisplay', 'numeroDocumento']" [valueInput]="clienteSearch()" [searchable]="false"
+                [remoteSearch]="true" [loading]="searchingClientes()"
+                (searchTermChange)="onClienteSearchChange($event)"
                 (objectSelect)="onClienteSeleccionado($event)" />
             </div>
             @if (form.get('terceroId')?.touched && form.get('terceroId')?.errors?.['required'] && modoCobro() ===

@@ -60,7 +60,9 @@
             <label class="text-xs font-bold text-slate-500 uppercase mb-1">Proveedor</label>
             <div class="relative">
               <app-list-group-dropdown title="" [dataList]="proveedores()"
-                [labelKey]="['nombreDisplay', 'numeroDocumento']" [valueInput]="proveedorSearch()" [searchable]="false"
+                [labelKey]="['nombreDisplay', 'identificacion']" [valueInput]="proveedorSearch()" [searchable]="false"
+                [remoteSearch]="true" [loading]="searchingProveedores()"
+                (searchTermChange)="onProveedorSearchChange($event)"
                 (objectSelect)="onProveedorSeleccionado($event)" />
             </div>
             @if (form.get('terceroId')?.touched && form.get('terceroId')?.errors?.['required'] && modoEgreso() ===

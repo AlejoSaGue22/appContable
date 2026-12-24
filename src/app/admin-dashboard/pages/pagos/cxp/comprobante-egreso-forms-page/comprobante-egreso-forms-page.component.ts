@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import { ProveedoresService } from '../../../compras/services/proveedores.service';
 import { PagosHttpService } from '../../services/pagos.service';
 import { CuentasContablesService } from '@dashboard/pages/contabilidad/services/cuentas-contables.service';
@@ -31,6 +33,7 @@ import { CurrencyFormatDirective } from '@shared/directives/currency-format.dire
 })
 export class ComprobanteEgresoFormsPageComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private notificationService = inject(NotificationService);
@@ -39,6 +42,8 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
   private cuentasService = inject(CuentasContablesService);
   private impuestosService = inject(ImpuestosService);
   public catalogsStore = inject(CatalogsStore);
+  private proveedorSearchTerms = new Subject<string>();
+  private hasProveedorSearchStarted = false;
 
   headTitle = signal<HeaderInput>({
     title: 'Nuevo Comprobante de Egreso',
@@ -58,6 +63,7 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
 
   // Search input value
   proveedorSearch = signal<string>('');
+  searchingProveedores = signal<boolean>(false);
 
   // Facturas pendientes de pago para el proveedor seleccionado
   facturasPendientes = signal<any[]>([]);
@@ -71,6 +77,30 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
+
+    this.proveedorSearchTerms
+      .pipe(
+        debounceTime(300),
+        switchMap((search) =>
+          this.proveedoresService.getProveedores({
+            limit: 10,
+            offset: 0,
+            search: search || undefined,
+          }).pipe(
+            map((res: any) => this.mapProveedores(res.proveedores || [])),
+            catchError(() => {
+              this.notificationService.error('Error al buscar proveedores', 'Error');
+              return of([]);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((proveedores) => {
+        this.proveedores.set(proveedores);
+        this.searchingProveedores.set(false);
+      });
+
     this.cargarCatalogos();
 
     // Reaccionar al cambio de proveedor para cargar facturas
@@ -120,6 +150,30 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
     return this.form.get('conceptos') as FormArray;
   }
 
+  private mapProveedores(list: any[]): any[] {
+    return list.map((p: any) => {
+      const name = p.razonSocial?.trim() ? p.razonSocial : `${p.nombre || ''} ${p.apellido || ''}`.trim();
+      return {
+        ...p,
+        nombreDisplay: name,
+      };
+    });
+  }
+
+  onProveedorSearchChange(search: string): void {
+    this.hasProveedorSearchStarted = true;
+    this.form.patchValue({
+      terceroId: '',
+      proveedorSearch: '',
+    }, { emitEvent: false });
+    this.proveedorSearch.set('');
+    this.facturasPendientes.set([]);
+    while (this.detallesFormArray.length) this.detallesFormArray.removeAt(0);
+    this.searchingProveedores.set(true);
+    this.proveedores.set([]);
+    this.proveedorSearchTerms.next(search.trim());
+  }
+
   onProveedorSeleccionado(proveedor: any): void {
     this.form.patchValue({
       terceroId: proveedor.id,
@@ -150,15 +204,10 @@ export class ComprobanteEgresoFormsPageComponent implements OnInit {
 
   cargarCatalogos(): void {
     this.loading.set(true);
-    this.proveedoresService.getProveedores({ limit: 100, offset: 0 }).subscribe((res: any) => {
-      const mapped = (res.proveedores || []).map((p: any) => {
-        const name = p.razonSocial?.trim() ? p.razonSocial : `${p.nombre || ''} ${p.apellido || ''}`.trim();
-        return {
-          ...p,
-          nombreDisplay: name
-        };
-      });
-      this.proveedores.set(mapped);
+    this.proveedoresService.getProveedores({ limit: 10, offset: 0 }).subscribe((res: any) => {
+      if (!this.hasProveedorSearchStarted) {
+        this.proveedores.set(this.mapProveedores(res.proveedores || []));
+      }
     });
 
     // 2. Cuentas Bancarias

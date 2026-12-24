@@ -1,7 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import { ClientesService } from '../../../ventas/services/clientes.service';
 import { PagosHttpService } from '../../services/pagos.service';
 import { CuentasContablesService } from '@dashboard/pages/contabilidad/services/cuentas-contables.service';
@@ -31,6 +33,7 @@ import { CurrencyFormatDirective } from '@shared/directives/currency-format.dire
 })
 export class ReciboCajaFormsPageComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private notificationService = inject(NotificationService);
@@ -39,6 +42,8 @@ export class ReciboCajaFormsPageComponent implements OnInit {
   private cuentasService = inject(CuentasContablesService);
   private impuestosService = inject(ImpuestosService);
   public catalogsStore = inject(CatalogsStore);
+  private clienteSearchTerms = new Subject<string>();
+  private hasClienteSearchStarted = false;
 
   headTitle = signal<HeaderInput>({
     title: 'Nuevo Recibo de Caja',
@@ -58,6 +63,7 @@ export class ReciboCajaFormsPageComponent implements OnInit {
 
   // Search input value
   clienteSearch = signal<string>('');
+  searchingClientes = signal<boolean>(false);
 
   // Facturas pendientes de cobro para el cliente seleccionado
   facturasPendientes = signal<any[]>([]);
@@ -71,6 +77,30 @@ export class ReciboCajaFormsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
+
+    this.clienteSearchTerms
+      .pipe(
+        debounceTime(300),
+        switchMap((search) =>
+          this.clientesService.getClientes({
+            limit: 10,
+            offset: 0,
+            search: search || undefined,
+          }).pipe(
+            map((res: any) => this.mapClientes(res.clientes || [])),
+            catchError(() => {
+              this.notificationService.error('Error al buscar clientes', 'Error');
+              return of([]);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((clientes) => {
+        this.clientes.set(clientes);
+        this.searchingClientes.set(false);
+      });
+
     this.cargarCatalogos();
 
     // Reaccionar al cambio de cliente para cargar facturas
@@ -120,6 +150,30 @@ export class ReciboCajaFormsPageComponent implements OnInit {
     return this.form.get('conceptos') as FormArray;
   }
 
+  private mapClientes(list: any[]): any[] {
+    return list.map((c: any) => {
+      const name = c.razonSocial?.trim() ? c.razonSocial : `${c.nombre || ''} ${c.apellido || ''}`.trim();
+      return {
+        ...c,
+        nombreDisplay: name,
+      };
+    });
+  }
+
+  onClienteSearchChange(search: string): void {
+    this.hasClienteSearchStarted = true;
+    this.form.patchValue({
+      terceroId: '',
+      clienteSearch: '',
+    }, { emitEvent: false });
+    this.clienteSearch.set('');
+    this.facturasPendientes.set([]);
+    while (this.detallesFormArray.length) this.detallesFormArray.removeAt(0);
+    this.searchingClientes.set(true);
+    this.clientes.set([]);
+    this.clienteSearchTerms.next(search.trim());
+  }
+
   onClienteSeleccionado(cliente: any): void {
     this.form.patchValue({
       terceroId: cliente.id,
@@ -150,15 +204,10 @@ export class ReciboCajaFormsPageComponent implements OnInit {
 
   cargarCatalogos(): void {
     this.loading.set(true);
-    this.clientesService.getClientes({ limit: 100, offset: 0 }).subscribe((res: any) => {
-      const mapped = (res.clientes || []).map((c: any) => {
-        const name = c.razonSocial?.trim() ? c.razonSocial : `${c.nombre || ''} ${c.apellido || ''}`.trim();
-        return {
-          ...c,
-          nombreDisplay: name
-        };
-      });
-      this.clientes.set(mapped);
+    this.clientesService.getClientes({ limit: 10, offset: 0 }).subscribe((res: any) => {
+      if (!this.hasClienteSearchStarted) {
+        this.clientes.set(this.mapClientes(res.clientes || []));
+      }
     });
 
     // 2. Cuentas Bancarias
